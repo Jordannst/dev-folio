@@ -98,9 +98,9 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 .see-more { display:flex; justify-content:center; padding:48px 0 36px; }.see-more-button { font-size:13px; border-radius:10px; background:#e6edff; color:#26385f; padding:12px 13px; border:2px solid #b6c6f6; box-shadow:0 5px 0 #8da7ff,0 8px 0 #cedbff; transition:transform .15s,box-shadow .15s; }.see-more-button:hover { transform:translateY(3px); box-shadow:0 2px 0 #8da7ff,0 5px 0 #cedbff; }[data-theme=dark] .see-more-button { background:#151e37; color:#b7ccff; border-color:#3d5186; box-shadow:0 5px 0 #2d4276,0 8px 0 #17223b; }
 .github-section { margin:64px 0 32px; padding-bottom:40px; }.text-link { display:inline-flex; align-items:center; gap:6px; font-size:13px; min-height:40px; text-decoration:underline; text-underline-offset:4px; }
 .footer { padding:88px 0 0; margin-top:64px; }.footer h2 { font-family:var(--font-inter); font-weight:500; font-size:24px; line-height:32px; }.footer p { font-size:14px; color:var(--muted); margin:4px 0 20px; }.contact-button { border-color:var(--blue); box-shadow:0 0 0 2px #8da7ff30; }
-.leaf { position:absolute; width:170px; pointer-events:none; z-index:-1; }.hero-leaf { top:300px; right:-25vw; width:240px; overflow:hidden; }.hero-leaf .leaf-sway { translate:16px 0; }.footer-leaf { right:0; top:0; width:130px; height:auto; }
+.leaf { position:absolute; width:170px; pointer-events:none; z-index:-1; }.hero-leaf { top:300px; right:-25vw; width:240px; overflow:hidden; }.hero-leaf .leaf-sway { translate:16px 0; }.footer-leaf { right:-8px; top:-28px; width:165px; height:auto; }
 .footer-edge-leaf { left:-25vw; top:-48px; width:240px; rotate:180deg; overflow:hidden; }.footer-edge-leaf .leaf-sway { translate:16px 0; }
-@media (width < 1024px) { .footer-edge-leaf { display:none; } }
+@media (width < 1024px) { .footer-edge-leaf { display:none; }.footer-leaf { right:0; top:-16px; width:130px; } }
 .skills-section { position:relative; }.skills-bud { width:112px; left:-152px; bottom:-28px; }
 .leaf[data-variant=bud] .leaf-blade { transform-origin:85px 106px; }.leaf[data-variant=bud] .leaf-sway { transform-origin:85px 168px; }
 @media (prefers-reduced-motion:no-preference) {
