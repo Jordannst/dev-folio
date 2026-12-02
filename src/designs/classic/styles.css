@@ -76,7 +76,7 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 @keyframes social-preview-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
 .social-stats:has(>div:nth-child(2):last-child) { justify-content:center; gap:48px; text-align:center; }
 .social-achievements { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }.social-achievements>p { font-size:12px; font-weight:500; margin:0 0 10px; }
-.social-achievements ul { display:flex; justify-content:space-between; gap:8px; list-style:none; padding:0; margin:0; }.social-achievements li { position:relative; width:44px; flex-shrink:0; }.social-achievements img { display:block; width:44px; height:44px; }
+.social-achievements ul { display:grid; grid-template-columns:repeat(auto-fill,44px); justify-content:space-between; gap:8px; list-style:none; padding:0; margin:0; }.social-achievements li { position:relative; }.social-achievements img { display:block; width:44px; height:44px; }
 .achievement-tier { position:absolute; bottom:-2px; right:-2px; padding:0 5px; border-radius:10px; background:#f5b99d; color:#24292f; font-size:9px; font-weight:600; line-height:15px; box-shadow:0 1px 3px #0003; }.achievement-tier[data-tier="3"] { background:#d9dfe2; }
 @media (width < 640px) { .social-profile { position:static; } }
 .experience-section { margin-top:72px; }.section-heading { padding:12px 0; margin-bottom:24px; }.section-heading h2 { font-family:var(--font-instrument-serif); font-size:30px; line-height:36px; font-weight:400; }
