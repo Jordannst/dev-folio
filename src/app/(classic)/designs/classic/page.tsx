@@ -20,8 +20,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 // Static HTML from the CDN, regenerated on the GitHub calendar's own 6-hour cache cadence (src/lib/github.ts).
 export const revalidate = 21600;
 
-const intro = "I’m a fourth-year Computer Science student building software for government teams and small businesses.";
-const currentWork = "At LLDIKTI Wilayah XVI, I work on";
+const intro = "I’m a fourth-year Computer Science student building full-stack applications for government institutions and small businesses.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -33,7 +32,7 @@ const structuredData = {
     alternateName: portfolio.profile.githubUsername,
     url: `${siteUrl}/`,
     image: new URL(portfolio.profile.avatar, siteUrl).href,
-    description: `${intro} ${currentWork} SIMPEG and SAKIP.`,
+    description: intro,
     sameAs: portfolio.socials.map(social => social.url),
   },
 };
@@ -50,7 +49,7 @@ export default function HomePage() {
       </div>
       <CommandMenu />
     </div>
-    <p className="bio">{intro} <span>{currentWork} <strong>SIMPEG</strong> and <strong>SAKIP</strong>.</span></p>
+    <p className="bio">{intro}</p>
     <div className="hero-actions">
       <a href="#projects" className="button work-cta"><span className="button-face">View my work <Icon name="down" /></span></a>
       <a href={`mailto:${portfolio.profile.email}`} className="button hero-cta"><span className="button-face">Get in touch <Icon name="arrow" /></span></a>

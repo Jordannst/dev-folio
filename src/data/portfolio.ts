@@ -40,7 +40,7 @@ export const portfolio = {
       "role": "Software Engineer Intern (Full-Stack)",
       "type": "Internship",
       "startDate": "2026-07",
-      "endDate": null,
+      "endDate": "2026-12",
       "location": "Manado, North Sulawesi, Indonesia",
       "systems": [
         { "name": "SIMPEG", "description": "Built tools to set up leave approvals across a department.", "short": "Leave approvals" },
@@ -48,10 +48,10 @@ export const portfolio = {
       ],
       // Merged PRs authored by Jordannst as of December 2026. This is a snapshot, not a live counter.
       "contributions": { "merged": 120, "asOf": "2026-12" },
-      "summary": "Developing SIMPEG, an employee management information system, as a full-stack engineer.",
+      "summary": "Contributed to SIMPEG and SAKIP as a full-stack engineering intern.",
       "highlights": [
-        "Build features with Laravel 12, PostgreSQL 17, and Tailwind CSS 4.",
-        "Maintain automated tests, static analysis, and CI quality checks in a containerized development workflow."
+        "Built features with Laravel 12, PostgreSQL 17, and Tailwind CSS 4.",
+        "Maintained automated tests, static analysis, and CI quality checks in a containerized development workflow."
       ],
       "tags": [
         "Laravel",
@@ -60,7 +60,7 @@ export const portfolio = {
         "Tailwind CSS",
         "Podman"
       ],
-      "sourceUrl": "https://www.linkedin.com/in/jordannst08/"
+      "sourceUrl": "https://lldikti16.kemdiktisaintek.go.id/2026/12/mahasiswa-universitas-klabat-hasilkan-dua-aplikasi-kepegawaian-dan-kinerja-lldikti-xvi/"
     },
     {
       "organization": "KlabatDev",

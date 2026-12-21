@@ -32,7 +32,7 @@ const stories: Record<CaseSlug, Story> = {
   simpeg: {
     overview: "A closer look at how administrators set up leave approvals in the employee management system at LLDIKTI Wilayah XVI.",
     problem: "An administrator had to repeat the same setup for each employee in a unit. A single shared list of approvers would make individual exceptions hard to manage.",
-    contribution: ["I built a way to ", "copy an approval chain", " from one employee to an entire unit. Each person keeps a separate configuration, so an administrator can change one employee’s approvers without affecting anyone else. I also maintain automated tests, static analysis and CI checks for SIMPEG."],
+    contribution: ["I built a way to ", "copy an approval chain", " from one employee to an entire unit. Each person keeps a separate configuration, so an administrator can change one employee’s approvers without affecting anyone else. I also maintained automated tests, static analysis and CI checks for SIMPEG."],
   },
 };
 

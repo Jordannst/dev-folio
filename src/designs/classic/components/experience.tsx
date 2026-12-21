@@ -31,7 +31,12 @@ export function Experience({ items }: { items: ExperienceItem[] }) {
         <AnimatePresence initial={false}>{open && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : .25 }} className="experience-detail-wrap">
           {item.contributions ? <div className="experience-evidence">
             <span><Icon name="merge" />{item.contributions.merged} merged pull requests · <time dateTime={item.contributions.asOf}>as of {dateLabel(item.contributions.asOf)}</time></span>
-            <Link href="/projects/simpeg" transitionTypes={["nav-forward"]}>SIMPEG case study <Icon name="arrow" /></Link>
+            <div className="experience-links">
+              <Link href="/projects/simpeg" transitionTypes={["nav-forward"]}>SIMPEG case study <Icon name="arrow" /></Link>
+              <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                LLDIKTI article <Icon name="arrow" /><span className="sr-only"> about SIMPEG and SAKIP (opens in a new tab)</span>
+              </a>
+            </div>
           </div> : <div className="experience-detail"><p>{item.summary}</p><ul>{item.highlights.map(line => <li key={line}>{line}</li>)}</ul><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div>}
         </motion.div>}</AnimatePresence>
       </div>
