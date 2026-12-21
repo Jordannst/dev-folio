@@ -42,6 +42,12 @@ export const portfolio = {
       "startDate": "2026-07",
       "endDate": null,
       "location": "Manado, North Sulawesi, Indonesia",
+      "systems": [
+        { "name": "SIMPEG", "description": "Built tools to set up leave approvals across a department.", "short": "Leave approvals" },
+        { "name": "SAKIP", "description": "Preserved revision history for performance targets.", "short": "Target revision history" }
+      ],
+      // Merged PRs authored by Jordannst as of December 2026. This is a snapshot, not a live counter.
+      "contributions": { "merged": 120, "asOf": "2026-12" },
       "summary": "Developing SIMPEG, an employee management information system, as a full-stack engineer.",
       "highlights": [
         "Build features with Laravel 12, PostgreSQL 17, and Tailwind CSS 4.",
@@ -277,6 +283,8 @@ export const portfolio = {
     }
   ]
 };
+
+export const caseSlugs = ["siaga", "contextual-rag-chat", "kassentix-pos", "klk-invoice-system", "simpeg"] as const;
 
 export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string; award?: string };
 export type Experience = (typeof portfolio.experience)[number];

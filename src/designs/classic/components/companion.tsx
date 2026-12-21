@@ -33,7 +33,7 @@ export function Companion() {
     const save = () => {
       if (departureSaved) return;
       const state: CompanionState = {
-        version: 1, pose, frame, xRatio: width ? x / width : .64,
+        version: 1, pose, frame, xRatio: width ? x / width : 0,
         liftRatio: stage.clientHeight ? lift / stage.clientHeight : 0,
         direction, elapsed, age, cooldown, idleDelay, velocity,
       };
@@ -78,7 +78,7 @@ export function Companion() {
     const resize = () => {
       if (width === stage.clientWidth && petWidth === pet.offsetWidth) return;
       if (drag || keyboardDrag || dropping) finish(true);
-      const ratio = width ? x / width : .64;
+      const ratio = width ? x / width : 0;
       width = stage.clientWidth; petWidth = pet.offsetWidth;
       x = seated() ? middle() : pose === "curious" ? target() : Math.max(0, Math.min(target(), width * ratio));
       position();

@@ -23,6 +23,16 @@ test("public paths rewrite to the active design or the default", () => {
   assert.deepEqual(decideRoute({ ...base, pathname: "/", activeDesign: "nope" }), { kind: "rewrite", pathname: "/designs/classic", clearPreview: false });
 });
 
+test("case studies follow the active or preview design, including direct links", () => {
+  const pathname = "/projects/siaga";
+  assert.deepEqual(decideRoute({ ...base, pathname, activeDesign: "classic" }), { kind: "rewrite", pathname: "/designs/classic/projects/siaga", clearPreview: false });
+  assert.deepEqual(decideRoute({ ...base, pathname, previewDesign: "classic", hasAdminSession: true }), { kind: "rewrite", pathname: "/designs/classic/projects/siaga", clearPreview: false });
+  assert.deepEqual(decideRoute({ ...base, pathname, previewDesign: "classic" }), { kind: "redirect", pathname: "/projects", clearPreview: true });
+  assert.deepEqual(decideRoute({ ...base, pathname: "/designs/classic/projects/siaga" }), { kind: "not-found" });
+  assert.deepEqual(decideRoute({ ...base, pathname: "/projects/unknown" }), { kind: "next" });
+  assert.deepEqual(decideRoute({ ...base, pathname: "/projects/siaga/extra" }), { kind: "next" });
+});
+
 test("preview needs an admin session and a known id, otherwise it is cleared", () => {
   assert.deepEqual(decideRoute({ ...base, pathname: "/", previewDesign: "classic", hasAdminSession: true }), { kind: "rewrite", pathname: "/designs/classic", clearPreview: false });
   assert.deepEqual(decideRoute({ ...base, pathname: "/", previewDesign: "classic" }), { kind: "rewrite", pathname: "/designs/dot-matrix", clearPreview: true });

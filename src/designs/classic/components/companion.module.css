@@ -1,4 +1,4 @@
-.stage { position:absolute; top:-168px; left:-24px; right:-24px; height:168px; pointer-events:none; }
+.stage { position:absolute; top:calc(-1 * var(--stage-height, 112px)); left:-24px; right:-24px; height:var(--stage-height, 112px); pointer-events:none; }
 .pet { position:absolute; bottom:0; left:0; width:80px; height:64px; padding:0; border:0; background:none; pointer-events:auto; touch-action:none; user-select:none; cursor:grab; border-radius:8px; }
 .stage[data-dragging=true] .pet { cursor:grabbing; }
 .stage:not([data-ready=true]) .pet { visibility:hidden; }
@@ -57,6 +57,6 @@
 .pet[data-secret=press] .switchSpark { opacity:1; }
 @keyframes switch-reveal { from { opacity:0; transform:translateY(6px) scale(.2); } to { opacity:1; transform:translateY(0) scale(1); } }
 @media (width < 640px) {
-  .stage { top:-88px; height:88px; left:0; right:0; }
+  .stage { left:0; right:0; }
   .pet { width:60px; height:48px; }
 }

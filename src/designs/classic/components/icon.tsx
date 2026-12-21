@@ -3,6 +3,9 @@ import type { SVGProps } from "react";
 const paths = {
   arrow: "M7 17 17 7M7 7h10v10",
   back: "M19 12H5m6-6-6 6 6 6",
+  down: "M12 5v14m-6-6 6 6 6-6",
+  menu: "M4 9h16M4 15h16",
+  merge: "M6 8v8m0-8c0 6 12 2 12 8M9 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM9 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   up: "M12 19V5m-6 6 6-6 6 6",
   chevron: "m6 9 6 6 6-6",
   mail: "M4 5h16v14H4z m0 1 8 7 8-7",

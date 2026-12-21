@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Experience as ExperienceItem } from "@/data/portfolio";
 import { Icon } from "./icon";
@@ -9,7 +10,7 @@ import { Icon } from "./icon";
 const dateLabel = (value: string) => new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}-01T00:00:00Z`));
 
 export function Experience({ items }: { items: ExperienceItem[] }) {
-  const [expanded, setExpanded] = useState<number[]>([]);
+  const [expanded, setExpanded] = useState<number[]>(() => items.flatMap((item, i) => item.systems ? [i] : []));
   const reduced = useReducedMotion();
   return <div className="experience-list">{items.map((item, index) => {
     const open = expanded.includes(index);
@@ -20,9 +21,18 @@ export function Experience({ items }: { items: ExperienceItem[] }) {
         <span className="experience-date">{dateLabel(item.startDate)} – {item.endDate ? dateLabel(item.endDate) : "Present"}</span>
         <Icon name="chevron" className={open ? "chevron expanded" : "chevron"} />
       </button></h3>
-      <div id={`experience-detail-${index}`}>
+      {item.systems && <dl className="system-list">
+        {item.systems.map(system => <div key={system.name}>
+          <dt>{system.name}</dt>
+          <dd><span>{system.description}</span><span>{system.short}</span></dd>
+        </div>)}
+      </dl>}
+      <div id={`experience-detail-${index}`} inert={!open}>
         <AnimatePresence initial={false}>{open && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : .25 }} className="experience-detail-wrap">
-          <div className="experience-detail"><p>{item.summary}</p><ul>{item.highlights.map(line => <li key={line}>{line}</li>)}</ul><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div>
+          {item.contributions ? <div className="experience-evidence">
+            <span><Icon name="merge" />{item.contributions.merged} merged pull requests · <time dateTime={item.contributions.asOf}>as of {dateLabel(item.contributions.asOf)}</time></span>
+            <Link href="/projects/simpeg" transitionTypes={["nav-forward"]}>SIMPEG case study <Icon name="arrow" /></Link>
+          </div> : <div className="experience-detail"><p>{item.summary}</p><ul>{item.highlights.map(line => <li key={line}>{line}</li>)}</ul><div className="tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div>}
         </motion.div>}</AnimatePresence>
       </div>
     </article>;

@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
-import { portfolio } from "@/data/portfolio";
 import { Icon } from "./icon";
 
 function scrollOptions(target: number) {
@@ -13,16 +12,11 @@ function scrollOptions(target: number) {
 }
 
 export function SiteControls() {
-  const [dark, setDark] = useState(true);
-  const themeTransition = useRef<ViewTransition | null>(null);
   const lenis = useRef<Lenis | null>(null);
   const pending = useRef<string | null>(null);
   const progress = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-  useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
-  }, []);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
@@ -56,18 +50,37 @@ export function SiteControls() {
       if (pathname === url.pathname) { history.pushState(null, "", href); requestAnimationFrame(() => focusDestination(id)); }
       else { pending.current = id; router.push(href, { scroll: false }); }
     };
+    function backToTop() {
+      const replay = () => {
+        if (window.scrollY > 1) return;
+        document.getElementById("home")?.focus({ preventScroll: true });
+        document.dispatchEvent(new Event("portfolio:back-to-top"));
+      };
+      if (lenis.current) lenis.current.scrollTo(0, { ...scrollOptions(0), onComplete: replay });
+      else { window.scrollTo({ top: 0, behavior: "instant" }); replay(); }
+    }
     document.addEventListener("portfolio:navigate", navigate);
-    return () => document.removeEventListener("portfolio:navigate", navigate);
-  }, [pathname, router]);
-  function backToTop() {
-    const replay = () => {
-      if (window.scrollY > 1) return;
-      document.getElementById("home")?.focus({ preventScroll: true });
-      document.dispatchEvent(new Event("portfolio:back-to-top"));
+    document.addEventListener("portfolio:scroll-top", backToTop);
+    return () => {
+      document.removeEventListener("portfolio:navigate", navigate);
+      document.removeEventListener("portfolio:scroll-top", backToTop);
     };
-    if (lenis.current) lenis.current.scrollTo(0, { ...scrollOptions(0), onComplete: replay });
-    else { window.scrollTo({ top: 0, behavior: "instant" }); replay(); }
-  }
+  }, [pathname, router]);
+  return <div className="scroll-progress" ref={progress} aria-hidden="true" />;
+}
+
+export function BackToTop() {
+  return <button className="back-top-control" onClick={() => document.dispatchEvent(new Event("portfolio:scroll-top"))}>
+    Back to top <Icon name="up" />
+  </button>;
+}
+
+export function ThemeToggle() {
+  const [dark, setDark] = useState(true);
+  const themeTransition = useRef<ViewTransition | null>(null);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     themeTransition.current?.skipTransition();
     const animate = !!document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -91,5 +104,8 @@ export function SiteControls() {
     void transition.ready.catch(() => { /* A newer toggle can skip this animation. */ });
     void transition.finished.finally(() => { if (themeTransition.current === transition) document.documentElement.classList.remove("theme-transition"); });
   }
-  return <><div className="bottom-blur" aria-hidden="true" /><div className="scroll-progress" ref={progress} aria-hidden="true" /><div className="floating-controls"><button className="back-top-control" onClick={backToTop} aria-label="Back to top" title="Back to top"><Icon name="up" /></button><button className="theme-control" data-dark={dark} onClick={toggleTheme} aria-label={`Switch to ${dark ? "light" : "dark"} theme`} title={`Switch to ${dark ? "light" : "dark"} theme`}><Icon name={dark ? "moon" : "sun"} /></button><a href={`mailto:${portfolio.profile.email}`} aria-label="Email Jordan" title="Email Jordan"><Icon name="mail" /></a></div></>;
+  return <button type="button" className="theme-control" onClick={toggleTheme}
+    aria-label={`Switch to ${dark ? "light" : "dark"} theme`}>
+    <Icon name={dark ? "sun" : "moon"} />
+  </button>;
 }

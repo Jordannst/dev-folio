@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import styles from "./projects.module.css";
 
 // Previews stream through Media Source in bounded Range requests, at most two chunks in flight.
 // A plain <video src> sends one open-ended request, and the server keeps pushing that file onto the
@@ -69,10 +71,19 @@ function attach(element: HTMLVideoElement, src: string, feed: Feed) {
   }, { once: true });
 }
 
-export function ProjectPreview({ src, poster, title, active, preload = false }: { src: string; poster: string; title: string; active: boolean; preload?: boolean }) {
-  const frame = useRef<HTMLButtonElement>(null);
+type PreviewProps = {
+  src: string;
+  poster: string;
+  title: string;
+  href: string;
+  sizes: string;
+  active: boolean;
+  preload?: boolean;
+};
+
+export function ProjectPreview({ src, poster, title, href, sizes, active, preload = false }: PreviewProps) {
+  const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [hoverable, setHoverable] = useState(false);
   const [canAutoPlay, setCanAutoPlay] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
@@ -80,14 +91,15 @@ export function ProjectPreview({ src, poster, title, active, preload = false }: 
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const feed = useRef<Feed>({ next: 0, size: Infinity, active: false, running: false, closed: false });
-  // Mouse devices play on hover only and ignore clicks; touch screens have no hover, so a tap toggles.
-  const shouldPlay = !failed && visible && pageVisible && (hoverable ? active && canAutoPlay : manual ?? false);
+  // Explicit play/stop wins over hover until focus and pointer both leave the card.
+  const shouldPlay = !failed && visible && pageVisible && (manual ?? (active && canAutoPlay));
+  useEffect(() => { if (!active) setManual(null); }, [active]);
 
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = matchMedia("(hover: hover) and (pointer: fine)");
     const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
-    const policy = () => { setHoverable(pointer.matches); setCanAutoPlay(!reduced.matches && pointer.matches && !connection?.saveData); };
+    const policy = () => setCanAutoPlay(!reduced.matches && pointer.matches && !connection?.saveData);
     const visibility = () => { setPageVisible(!document.hidden); if (document.hidden) setManual(null); };
     policy(); visibility();
     reduced.addEventListener("change", policy); pointer.addEventListener("change", policy);
@@ -126,13 +138,19 @@ export function ProjectPreview({ src, poster, title, active, preload = false }: 
     return () => element.pause();
   }, [shouldPlay, src]);
 
-  return <button ref={frame} type="button" className="project-preview" data-playing={playing && shouldPlay}
-    aria-label={`Video preview: ${title}`} aria-pressed={hoverable ? undefined : shouldPlay} disabled={failed}
-    tabIndex={hoverable ? -1 : undefined} onClick={hoverable ? undefined : () => setManual(!shouldPlay)}>
-    <Image className="project-image" src={poster} alt={`${title} application preview`} width={1920} height={1080} preload={preload} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 95vw" />
+  return <div ref={frame} className={styles.frame} data-playing={playing && shouldPlay}>
+    <Link className={styles.thumbnail} href={href} transitionTypes={["nav-forward"]} aria-label={`Open ${title} case study`}>
+      <Image src={poster} alt={`${title} application preview`} width={1920} height={1080} preload={preload} sizes={sizes} />
+    </Link>
     <video ref={video} preload="none"
       width={1280} height={720} muted loop playsInline disablePictureInPicture aria-hidden="true"
       onPlaying={event => setPlaying(!event.currentTarget.paused)} onError={() => setFailed(true)}
       onTimeUpdate={event => { if (feed.current.active) void pump(event.currentTarget, src, feed.current); }} />
-  </button>;
+    {!failed && <button type="button" className={styles.playback} onClick={() => setManual(!shouldPlay)}
+      aria-label={`Video preview: ${title}`} aria-pressed={shouldPlay} title={shouldPlay ? "Stop preview" : "Play preview"}>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        {shouldPlay ? <rect x="3" y="3" width="10" height="10" rx="1.5" /> : <path d="M4 2.5 14 8 4 13.5Z" />}
+      </svg>
+    </button>}
+  </div>;
 }

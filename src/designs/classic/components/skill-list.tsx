@@ -2,55 +2,70 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import styles from "./skill-list.module.css";
 
 const icons = ["javascript", "typescript", "python", "go", "php", "react", "react", "nextjs", "tailwindcss", "nodejs", "express", "laravel", "mongodb", "postgresql", "git", "figma"];
 
+type Label = { name: string; anchor: number; above: boolean };
+
+function positionLabel(name: string, button: HTMLButtonElement): Label {
+  const grid = button.offsetParent as HTMLElement;
+  const anchor = (button.offsetLeft + button.offsetWidth / 2) / grid.clientWidth;
+  const { top, bottom } = grid.getBoundingClientRect();
+  // Use the nearest free edge of the grid so a label never covers another skill.
+  const above = top >= 44 && (button.offsetTop === 0 || bottom + 44 > innerHeight);
+  return { name, anchor, above };
+}
+
 export function SkillList({ skills }: { skills: { name: string }[] }) {
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [focused, setFocused] = useState<string | null>(null);
-  const origin = useRef<DOMRect | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = useState(skills.length);
-  const reduced = useReducedMotion();
+  const [hovered, setHovered] = useState<Label | null>(null);
+  const [selected, setSelected] = useState<Label | null>(null);
+  const active = hovered ?? selected;
 
   useEffect(() => {
-    // Only desktop needs spare room for expanding labels.
-    let previousWidth = -1;
-    const resize = () => {
-      const width = list.current!.clientWidth;
-      if (width === previousWidth) return;
-      previousWidth = width;
-      origin.current = null; setHovered(null); setFocused(null);
-      setColumns(Math.max(1, Math.floor((width - (innerWidth < 640 ? 0 : 104) + 8) / 48)));
+    const dismiss = () => { setHovered(null); setSelected(null); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") dismiss();
     };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(list.current!);
-    return () => observer.disconnect();
+    const onPointerDown = (event: PointerEvent) => {
+      if (!list.current?.contains(event.target as Node)) dismiss();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("resize", dismiss);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("resize", dismiss);
+    };
   }, []);
 
-  const rows = Array.from({ length: Math.ceil(skills.length / columns) }, (_, row) => skills.slice(row * columns, (row + 1) * columns));
-  return <div ref={list} className="skill-list" role="list" aria-label="Tech stack" onPointerMove={event => {
-    if (event.pointerType === "touch" || innerWidth < 640) return;
-    const rect = origin.current;
-    // Keep the original hover area valid when expansion moves the chip to another row.
-    if (hovered && rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) return;
-    const item = (event.target as HTMLElement).closest<HTMLElement>("[data-skill]");
-    const name = item?.dataset.skill ?? null;
-    if (name !== hovered) { origin.current = item?.getBoundingClientRect() ?? null; setHovered(name); }
-  }} onPointerLeave={() => { origin.current = null; setHovered(null); }}>
-    {rows.map((row, rowIndex) => <div className="skill-row" role="presentation" key={row[0].name}>
-    {row.map((skill, column) => <motion.div layout role="listitem" key={skill.name} data-skill={skill.name}
-      transition={{ layout: { duration: reduced ? 0 : .28, ease: [.22, 1, .36, 1] } }}>
-      <button type="button" className="skill" aria-label={skill.name} data-expanded={(hovered ?? focused) === skill.name}
-        onClick={() => { if (innerWidth < 640) { setHovered(null); setFocused(current => current === skill.name ? null : skill.name); } }}
-        onFocus={event => { if (innerWidth >= 640 && event.currentTarget.matches(":focus-visible")) { setHovered(null); setFocused(skill.name); } }}
-        onBlur={() => setFocused(null)}>
-        <Image src={`/icons/${icons[rowIndex * columns + column]}.svg`} width={21} height={21} alt="" className={["nextjs", "express"].includes(icons[rowIndex * columns + column]) ? "mono-icon" : ""} />
-        <span className="skill-label" aria-hidden="true">{skill.name}</span>
-      </button>
-    </motion.div>)}
-    </div>)}
+  return <div ref={list} className={`skill-list ${styles.list}`} role="list" aria-label="Tech stack">
+    {skills.map(({ name }, index) => {
+      const icon = icons[index];
+      return <div key={name} role="listitem" data-skill={name} onPointerLeave={() => setHovered(null)}>
+        <button type="button" className={styles.skill} aria-label={name} data-expanded={active?.name === name}
+          onPointerEnter={event => {
+            if (event.pointerType !== "touch") setHovered(positionLabel(name, event.currentTarget));
+          }}
+          onFocus={event => {
+            if (!event.currentTarget.matches(":focus-visible")) return;
+            setHovered(null);
+            setSelected(positionLabel(name, event.currentTarget));
+          }}
+          onBlur={() => setSelected(null)}
+          onClick={event => {
+            setHovered(null);
+            setSelected(selected?.name === name ? null : positionLabel(name, event.currentTarget));
+          }}>
+          <Image src={`/icons/${icon}.svg`} width={21} height={21} alt="" className={["nextjs", "express"].includes(icon) ? styles.monoIcon : undefined} />
+        </button>
+        {active?.name === name && <span className={styles.label} aria-hidden="true" data-above={active.above}
+          style={{ left: `${active.anchor * 100}%`, translate: `${-active.anchor * 100}%` }}>
+          {name}
+        </span>}
+      </div>;
+    })}
   </div>;
 }
