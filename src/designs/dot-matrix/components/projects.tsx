@@ -36,7 +36,7 @@ function ProjectCard({ project, index, preload }: { project: Project; index: num
     onPointerLeave={() => setHovered(false)} onFocusCapture={event => { if (event.target.matches(":focus-visible")) setFocused(true); }}
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <div className="media">
-      {project.award && <span className="award"><Icon name="tri" />{project.award}</span>}
+      {project.award && <span className="award"><Icon name="tri" />{project.award.label}</span>}
       <ViewTransition name={`project-${project.slug}`} share="morph" default="none">{project.previewVideo ? <ProjectPreview src={project.previewVideo} poster={project.image} title={project.title} active={hovered || focused} preload={preload} /> :
         <Image className="project-image" src={project.image} alt={`${project.title} application preview`} width={project.imageWidth} height={project.imageHeight} preload={preload} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 95vw" />}</ViewTransition>
     </div>

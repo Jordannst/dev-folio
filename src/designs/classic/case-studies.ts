@@ -12,7 +12,7 @@ const stories: Record<CaseSlug, Story> = {
   siaga: {
     overview: "A civic reporting app that lets people flag local issues and follow them through to resolution.",
     problem: "Reporting a damaged road is only the first step. Residents also need to know who is following up and what changed.",
-    contribution: ["I worked with the team on full-stack development and ", "AI integration", " for location-based reports and safety guidance."],
+    contribution: ["As a member of Stackhorizon Uvics, I worked on full-stack development and ", "AI integration", " for location-based reports and safety guidance."],
   },
   "contextual-rag-chat": {
     overview: "A chat app for asking questions about documents and exploring spreadsheets through charts.",

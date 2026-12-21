@@ -75,7 +75,7 @@
   rotate: -4deg;
 }
 
-.note svg { width: clamp(36px, 7vw, 82px); translate: 0 .65em; }
+.note > svg { width: clamp(36px, 7vw, 82px); translate: 0 .65em; }
 .overview {
   max-width: 660px;
   margin: 4px 0 22px;
@@ -176,7 +176,7 @@
   .intro { padding-top: 22px; }
   .title h1 { font-size: clamp(40px, 12vw, 58px); }
   .note { margin: 0 0 6px; gap: 8px; rotate: -2deg; }
-  .note svg { width: 30px; translate: 0; transform: scaleY(-1); }
+  .note > svg { width: 30px; translate: 0; transform: scaleY(-1); }
   .overview { margin-block: 12px 18px; }
   .facts { padding-bottom: 8px; }
   .facts dl { flex-basis: 100%; gap: 14px; }

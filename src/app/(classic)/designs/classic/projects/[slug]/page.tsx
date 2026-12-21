@@ -11,6 +11,7 @@ import { Companion } from "@/designs/classic/components/companion";
 import { HanddrawnRole } from "@/designs/classic/components/handdrawn-role";
 import { Icon } from "@/designs/classic/components/icon";
 import { PageTransition } from "@/designs/classic/components/page-transition";
+import { AwardLink } from "@/designs/classic/components/site-frame";
 import { socialPreview } from "@/lib/seo";
 import styles from "@/designs/classic/components/case-study.module.css";
 
@@ -80,7 +81,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <svg viewBox="0 0 84 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M82 5C60 1 31 26 3 23m10-10L3 23l12 7" />
               </svg>
-              {study.award}
+              <AwardLink award={study.award} />
             </p>}
           </div>
           <p className={styles.overview}>{study.overview}</p>

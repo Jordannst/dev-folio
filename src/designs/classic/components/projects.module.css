@@ -154,7 +154,7 @@
   transform: rotate(-1.5deg);
 }
 
-.award svg { margin-top: 6px; }
+.award > svg { margin-top: 6px; }
 .contribution { font-size: 16px; line-height: 1.6; }
 .contribution span:last-child { display: none; }
 .description { color: color-mix(in srgb, var(--foreground) 76%, var(--background)); font-size: 14px; line-height: 1.6; }
@@ -217,7 +217,7 @@
   .card[data-project=siaga] .title :is(h2,h3) { font-family: inherit; font-weight: 700; font-size: 18px; }
   .card[data-project=siaga] time { margin-left: auto; }
   .award { margin: 0; width: 100%; font-size: 19px; transform: none; }
-  .award svg, .contribution span:first-child { display: none; }
+  .award > svg, .contribution span:first-child { display: none; }
   .contribution span:last-child { display: inline; }
   .contribution { font-size: 14px; color: color-mix(in srgb, var(--foreground) 76%, var(--background)); }
   .actions { padding-top: 0; column-gap: 16px; }

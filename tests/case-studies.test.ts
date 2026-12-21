@@ -20,6 +20,15 @@ test("Classic studies follow the public project order and reuse each project's m
   }
 });
 
+test("SIAGA names the team listed in the official ProxoCoris results", () => {
+  const study = getCaseStudy("siaga");
+  assert.ok(study?.award);
+  assert.equal(study.title, "SIAGA");
+  assert.equal(study.award.team, "Stackhorizon Uvics");
+  assert.ok(study.contribution.join("").includes(study.award.team));
+  assert.equal(study.award.url, "https://www.proxocoris.com/id/winner/2026");
+});
+
 test("SIMPEG points to the public leave approval contribution without a placeholder showcase", () => {
   const study = getCaseStudy("simpeg");
   assert.ok(study);

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, ViewTransition } from "react";
 import { filterProjects, type Project, type ProjectFilter } from "@/data/portfolio";
 import { Icon } from "./icon";
 import { ProjectPreview } from "./project-preview";
-import { SectionHeading } from "./site-frame";
+import { AwardLink, SectionHeading } from "./site-frame";
 import styles from "./projects.module.css";
 
 const filters: { id: ProjectFilter; label: string }[] = [
@@ -86,7 +86,7 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
       <div className={styles.title}>
         <Heading>{project.title}</Heading>
         <time>{project.year}</time>
-        {project.award && <p className={styles.award}><NoteArrow />{project.award}</p>}
+        {project.award && <p className={styles.award}><NoteArrow /><AwardLink award={project.award} /></p>}
       </div>
       {featured
         ? <p className={styles.contribution}>

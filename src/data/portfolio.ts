@@ -174,7 +174,12 @@ export const portfolio = {
       "year": "2026",
       "role": "Full Stack Developer & AI Integration",
       "description": "A team-built civic reporting mobile app with location-based reports, government follow-up, and AI safety guidance.",
-      "award": "3rd place · ProxoCoris 2026",
+      "award": {
+        "label": "3rd place · ProxoCoris 2026",
+        "team": "Stackhorizon Uvics",
+        "category": "Mobile App Development",
+        "url": "https://www.proxocoris.com/id/winner/2026"
+      },
       "tags": [
         "React Native",
         "Expo",
@@ -286,7 +291,7 @@ export const portfolio = {
 
 export const caseSlugs = ["siaga", "contextual-rag-chat", "kassentix-pos", "klk-invoice-system", "simpeg"] as const;
 
-export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string; award?: string };
+export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string };
 export type Experience = (typeof portfolio.experience)[number];
 export type ProjectFilter = 'all' | 'ai' | 'business';
 export function filterProjects(filter: ProjectFilter, projects: Project[] = portfolio.projects): Project[] {
