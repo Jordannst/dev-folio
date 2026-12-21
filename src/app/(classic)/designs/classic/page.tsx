@@ -44,7 +44,7 @@ export default function HomePage() {
     <Companion />
     <Leaf className="hero-leaf" />
     <header className="hero"><div className="hero-intro cross-line">
-      <div className="avatar-frame"><span className="avatar-crop"><Image src={portfolio.profile.avatar} alt="Jordan Sutarto" width={696} height={932} priority sizes="(min-width: 640px) 212px, 165px" /></span></div>
+      <div className="avatar-frame"><span className="avatar-crop"><Image src={portfolio.profile.avatar} alt="Jordan Sutarto" width={696} height={932} priority sizes="(min-width: 640px) 138px, 96px" /></span></div>
       <div className="hero-identity"><h1 id="home" tabIndex={-1}>Hi, I’m {portfolio.profile.name} <svg className="name-verified" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5c1.2 0 1.8 1.4 2.8 1.8s2.4-.2 3.3.6.3 2.3.7 3.3 1.7 1.6 1.7 2.8c0 .8 1.5 1.1 1.5 2s-1.5 1.2-1.5 2c0 1.2-1.3 1.8-1.7 2.8s.2 2.5-.7 3.3-2.3.2-3.3.6S13.2 22.5 12 22.5s-1.8-1.4-2.8-1.8-2.4.2-3.3-.6-.3-2.3-.7-3.3S3.5 15.2 3.5 14C3.5 13.2 2 12.9 2 12s1.5-1.2 1.5-2c0-1.2 1.3-1.8 1.7-2.8s-.2-2.5.7-3.3 2.3-.2 3.3-.6S10.8 1.5 12 1.5Z"/><path d="m8 12 2.5 2.5 5.5-6" fill="none" stroke="var(--background)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg></h1>
         <p><HanddrawnRole>Full-stack developer</HanddrawnRole> · {portfolio.profile.location}</p>
       </div>
