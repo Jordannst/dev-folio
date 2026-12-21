@@ -1,3 +1,5 @@
+export const lldiktiArticle = "https://lldikti16.kemdiktisaintek.go.id/2026/12/mahasiswa-universitas-klabat-hasilkan-dua-aplikasi-kepegawaian-dan-kinerja-lldikti-xvi/";
+
 export const portfolio = {
   "profile": {
     "name": "Jordan Sutarto",
@@ -43,8 +45,8 @@ export const portfolio = {
       "endDate": "2026-12",
       "location": "Manado, North Sulawesi, Indonesia",
       "systems": [
-        { "name": "SIMPEG", "description": "Built tools to set up leave approvals across a department.", "short": "Leave approvals" },
-        { "name": "SAKIP", "description": "Preserved revision history for performance targets.", "short": "Target revision history" }
+        { "name": "SIMPEG", "description": "Improved data imports, leave tracking and approvals.", "short": "Employee records and leave" },
+        { "name": "SAKIP", "description": "Built tools for targets, action plans and progress reports.", "short": "Targets and action plans" }
       ],
       // Merged PRs authored by Jordannst as of December 2026. This is a snapshot, not a live counter.
       "contributions": { "merged": 120, "asOf": "2026-12" },
@@ -60,7 +62,7 @@ export const portfolio = {
         "Tailwind CSS",
         "Podman"
       ],
-      "sourceUrl": "https://lldikti16.kemdiktisaintek.go.id/2026/12/mahasiswa-universitas-klabat-hasilkan-dua-aplikasi-kepegawaian-dan-kinerja-lldikti-xvi/"
+      "sourceUrl": lldiktiArticle
     },
     {
       "organization": "KlabatDev",

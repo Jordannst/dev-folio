@@ -25,14 +25,21 @@ test("SIAGA names the team listed in the official ProxoCoris results", () => {
   assert.ok(study?.award);
   assert.equal(study.title, "SIAGA");
   assert.equal(study.award.team, "Stackhorizon Uvics");
-  assert.ok(study.contribution.join("").includes(study.award.team));
+  assert.ok(study.contributions[0].join("").includes(study.award.team));
   assert.equal(study.award.url, "https://www.proxocoris.com/id/winner/2026");
 });
 
-test("SIMPEG points to the public leave approval contribution without a placeholder showcase", () => {
+test("the existing internship URL summarizes both systems using only public sources", () => {
   const study = getCaseStudy("simpeg");
   assert.ok(study);
-  assert.equal(study.links[0].url, "https://github.com/LLDIKTI-XVI-TEAM/SIMPEG/pull/177");
+  assert.equal(study.title, "SIMPEG & SAKIP");
+  assert.deepEqual(study.contributions.map(([, name]) => name), ["SIMPEG", "SAKIP"]);
+  const [pulls, article] = study.links;
+  const url = new URL(pulls.url);
+  assert.equal(url.origin + url.pathname, "https://github.com/LLDIKTI-XVI-TEAM/SIMPEG/pulls");
+  assert.equal(url.searchParams.get("q"), `is:pr is:merged author:${portfolio.profile.githubUsername}`);
+  assert.equal(article.url, portfolio.experience.find(item => item.systems)?.sourceUrl);
+  assert.equal(study.links.length, 2);
   assert.equal(study.previewVideo, undefined);
   assert.equal(study.image, undefined);
 });

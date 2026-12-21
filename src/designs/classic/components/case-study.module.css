@@ -105,7 +105,7 @@
 .video :is(video, .play):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .play:hover circle { fill: #00121cf0; }
 
-.facts, .facts dl {
+.facts, .facts dl, .sources {
   display: flex;
   align-items: flex-start;
   gap: 6px 32px;
@@ -117,8 +117,9 @@
   padding-block: 14px 18px;
 }
 
+.sources { flex-wrap: wrap; }
 .facts dl { margin: 0; flex: 1 1 340px; }
-.facts dl > div:first-child { width: 55%; }
+.facts dl > div:first-child { min-width: 55%; }
 .facts dt, .next span { color: var(--muted); font-size: 14px; }
 .facts dd { margin: 0; font-weight: 500; }
 
@@ -133,6 +134,7 @@
 
 .story h2 { font-size: clamp(24px, 2.8vw, 30px); }
 .story strong { font-weight: inherit; }
+.story p + p { margin-top: 12px; }
 .stack {
   display: flex;
   flex-wrap: wrap;
@@ -165,7 +167,7 @@
 @media (width < 768px) {
   .story { grid-template-columns: 1fr; row-gap: 10px; }
   .story h2:not(:first-child) { margin-top: 12px; }
-  .facts dl > div:first-child { width: auto; flex: 1; }
+  .facts dl > div:first-child { flex: 1; }
 }
 
 @media (width < 640px) {
@@ -185,6 +187,7 @@
 }
 
 @media (width < 375px) {
+  .sources { gap: 6px 14px; font-size: 14px; }
   .companion { display: none; }
   .play svg { width: 28px; height: 28px; }
 }

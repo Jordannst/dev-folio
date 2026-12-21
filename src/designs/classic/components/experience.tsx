@@ -32,7 +32,7 @@ export function Experience({ items }: { items: ExperienceItem[] }) {
           {item.contributions ? <div className="experience-evidence">
             <span><Icon name="merge" />{item.contributions.merged} merged pull requests · <time dateTime={item.contributions.asOf}>as of {dateLabel(item.contributions.asOf)}</time></span>
             <div className="experience-links">
-              <Link href="/projects/simpeg" transitionTypes={["nav-forward"]}>SIMPEG case study <Icon name="arrow" /></Link>
+              <Link href="/projects/simpeg" transitionTypes={["nav-forward"]}>Internship summary <Icon name="arrow" /></Link>
               <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                 LLDIKTI article <Icon name="arrow" /><span className="sr-only"> about SIMPEG and SAKIP (opens in a new tab)</span>
               </a>

@@ -61,7 +61,6 @@ export default async function CaseStudyPage({ params }: Props) {
   const study = getCaseStudy((await params).slug) ?? notFound();
   const next = getCaseStudy(caseSlugs[(caseSlugs.indexOf(study.slug) + 1) % caseSlugs.length]);
   const siaga = study.slug === "siaga";
-  const [before, emphasis, after] = study.contribution;
   return <PageTransition>
     <main id="main" className={styles.shell}>
       <header className={styles.bar}>
@@ -93,11 +92,13 @@ export default async function CaseStudyPage({ params }: Props) {
               <div><dt>My role</dt><dd>{siaga ? "Full-stack & AI integration" : study.role}</dd></div>
               <div><dt>Platform</dt><dd>{siaga ? "Mobile" : "Web"}</dd></div>
             </dl>
-            {study.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
-              {link.url.startsWith("https://github.com/") && <Icon name="github" width={20} height={20} />}
-              {siaga ? "Team repositories" : link.label === "Live" ? "Visit site" : link.label}
-              <Icon name="arrow" /><span className="sr-only"> (opens in new tab)</span>
-            </a>)}
+            <div className={styles.sources}>
+              {study.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.url.startsWith("https://github.com/") && <Icon name="github" width={20} height={20} />}
+                {siaga ? "Team repositories" : link.label === "Live" ? "Visit site" : link.label}
+                <Icon name="arrow" /><span className="sr-only"> (opens in new tab)</span>
+              </a>)}
+            </div>
           </div>
         </header>
 
@@ -106,7 +107,9 @@ export default async function CaseStudyPage({ params }: Props) {
           <p>{study.problem}</p>
           <h2>My contribution</h2>
           <div>
-            <p>{before}<HanddrawnRole>{emphasis}</HanddrawnRole>{after}</p>
+            {study.contributions.map(([before, emphasis, after]) => (
+              <p key={emphasis}>{before}<HanddrawnRole>{emphasis}</HanddrawnRole>{after}</p>
+            ))}
             <ul className={styles.stack} aria-label="Technologies">
               {study.tags.map(tag => <li key={tag}>{tag}</li>)}
             </ul>
