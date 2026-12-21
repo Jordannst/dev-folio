@@ -12,6 +12,7 @@ const storageKey = "portfolio:pogo:v1";
 export function Companion() {
   const stageRef = useRef<HTMLDivElement>(null);
   const petRef = useRef<HTMLButtonElement>(null);
+  const visualRef = useRef<HTMLSpanElement>(null);
   const spriteRef = useRef<HTMLSpanElement>(null);
   const accessoryRef = useRef<SVGGElement>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -26,6 +27,7 @@ export function Companion() {
     let drag: { id: number; startX: number; startY: number; x: number; lift: number; moved: boolean } | null = null;
     let hovered = false, focused = false, visible = false, dialog = false;
     let raf = 0, last = 0, idleDelay = 900;
+    let glance: Animation | undefined;
     let departureSaved = false;
     let lastTap = 0, secretAge: number | null = null;
     let light = document.documentElement.dataset.theme !== "dark";
@@ -148,7 +150,7 @@ export function Companion() {
       cancelAnimationFrame(raf); raf = 0; last = 0;
       const active = visible && !document.hidden && !reduced.matches && !dialog;
       stage.dataset.paused = String(!active);
-      if (!active) { cancelReaction(); secretAge = null; delete pet.dataset.secret; }
+      if (!active) { glance?.cancel(); cancelReaction(); secretAge = null; delete pet.dataset.secret; }
       if (!visible || document.hidden || dialog || reduced.matches) finish(true);
       if (reduced.matches) change("idle");
       if (active) raf = requestAnimationFrame(tick);
@@ -239,8 +241,17 @@ export function Companion() {
     const focus = () => { focused = pet.matches(":focus-visible"); if (focused && pose === "walk") change("idle"); };
     const blur = () => { focused = false; if (keyboardDrag) finish(); resumeSoon(); };
     const scroll = () => { if (drag || keyboardDrag || dropping) finish(true); };
+    const flyby = () => {
+      if (!visible || dialog || document.hidden || reduced.matches || reaction || secretAge !== null ||
+          drag || keyboardDrag || dropping || (pose !== "idle" && pose !== "walk")) return;
+      glance = visualRef.current?.animate([
+        { rotate: "0deg" }, { rotate: "8deg", offset: .28 },
+        { rotate: "8deg", offset: .75 }, { rotate: "0deg" },
+      ], { duration: 1550, easing: "ease-in-out" });
+    };
     const onDialog = (event: Event) => { dialog = (event as CustomEvent<boolean>).detail; sync(); };
     const onTheme = (event: Event) => {
+      glance?.cancel();
       if (secretAge !== null) { secretAge = null; delete pet.dataset.secret; }
       const { light: next, delay } = (event as CustomEvent<{ light: boolean; delay: number }>).detail;
       light = next;
@@ -284,6 +295,7 @@ export function Companion() {
     intersection.observe(stage); sizing.observe(stage);
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     document.addEventListener("portfolio:theme", onTheme);
+    document.addEventListener("portfolio:flyby", flyby);
     pet.addEventListener("pointerenter", enter); pet.addEventListener("pointerleave", leave);
     pet.addEventListener("pointerdown", pointerDown);
     pet.addEventListener("pointermove", pointerMove); pet.addEventListener("pointerup", pointerEnd);
@@ -298,6 +310,8 @@ export function Companion() {
       save();
       cancelAnimationFrame(raf); intersection.disconnect(); sizing.disconnect(); themeObserver.disconnect();
       document.removeEventListener("portfolio:theme", onTheme);
+      document.removeEventListener("portfolio:flyby", flyby);
+      glance?.cancel();
       pet.removeEventListener("pointerenter", enter); pet.removeEventListener("pointerleave", leave);
       pet.removeEventListener("pointerdown", pointerDown);
       pet.removeEventListener("pointermove", pointerMove); pet.removeEventListener("pointerup", pointerEnd);
@@ -314,7 +328,7 @@ export function Companion() {
   return <><div ref={stageRef} className={styles.stage} data-companion="pogo">
     <span className={styles.dot} aria-hidden="true" />
     <button ref={petRef} type="button" className={styles.pet} aria-label="Say hello to Pogo" aria-describedby="pogo-controls">
-      <span className={styles.visual}>
+      <span ref={visualRef} className={styles.visual}>
       <span ref={spriteRef} className={styles.sprite} aria-hidden="true" />
       <span className={styles.seated} aria-hidden="true">
         <span className={styles.seatedBody} />

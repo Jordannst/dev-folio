@@ -1,11 +1,8 @@
 import { Fragment } from "react";
-import Image from "next/image";
 import { portfolio, type Project } from "@/data/portfolio";
 import { Icon } from "./icon";
 import { BackToTop } from "./site-controls";
-import { Leaf } from "./leaf";
-
-export { Leaf };
+import { PaperStar } from "./paper-star";
 
 export function AwardLink({ award }: { award: NonNullable<Project["award"]> }) {
   const results = `Official ${award.category} results for ${award.team}`;
@@ -21,8 +18,13 @@ export function SectionHeading({ id, children }: { id: string; children: string 
 
 export function Footer() {
   return <footer className="footer cross-line">
-    <Leaf className="footer-edge-leaf" />
-    <Image className="leaf footer-leaf" src="/images/footer-glass-leaf.webp" alt="" width={360} height={352} />
+    <div className="paper-contact" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <PaperStar x={26} y={73} scale={.8} />
+        <PaperStar x={42} y={50} scale={.36} />
+        <PaperStar x={160} y={37} scale={.63} />
+      </svg>
+    </div>
     <h2 id="contact" tabIndex={-1}>{portfolio.profile.name}</h2>
     <p>Building practical apps &amp; thoughtful experiences <span aria-hidden="true">✧</span></p>
     <a className="button contact-button" href={`mailto:${portfolio.profile.email}`}><span className="button-face">Get in touch <Icon name="arrow" /></span></a>

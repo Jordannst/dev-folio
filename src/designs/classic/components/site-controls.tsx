@@ -51,13 +51,12 @@ export function SiteControls() {
       else { pending.current = id; router.push(href, { scroll: false }); }
     };
     function backToTop() {
-      const replay = () => {
+      const focusHome = () => {
         if (window.scrollY > 1) return;
         document.getElementById("home")?.focus({ preventScroll: true });
-        document.dispatchEvent(new Event("portfolio:back-to-top"));
       };
-      if (lenis.current) lenis.current.scrollTo(0, { ...scrollOptions(0), onComplete: replay });
-      else { window.scrollTo({ top: 0, behavior: "instant" }); replay(); }
+      if (lenis.current) lenis.current.scrollTo(0, { ...scrollOptions(0), onComplete: focusHome });
+      else { window.scrollTo({ top: 0, behavior: "instant" }); focusHome(); }
     }
     document.addEventListener("portfolio:navigate", navigate);
     document.addEventListener("portfolio:scroll-top", backToTop);
