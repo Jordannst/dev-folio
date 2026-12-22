@@ -21,7 +21,12 @@ type Feed = { next: number; size: number; active: boolean; running: boolean; clo
 const request = (src: string, feed: Feed) => {
   const start = feed.next;
   feed.next += CHUNK;
-  return fetch(src, { headers: { Range: `bytes=${start}-${feed.next - 1}` } });
+  // One URL per chunk: Chrome refuses two overlapping requests on the same cached file
+  // (ERR_CACHE_OPERATION_NOT_SUPPORTED), which hit about half of all repeat visits.
+  const response = fetch(`${src}?${start}`, { headers: { Range: `bytes=${start}-${feed.next - 1}` } });
+  // pump() handles a failure once it awaits this chunk; until then it must not count as unhandled.
+  response.catch(() => {});
+  return response;
 };
 
 const ahead = ({ buffered, currentTime }: HTMLVideoElement) => buffered.length ? buffered.end(buffered.length - 1) - currentTime : 0;
