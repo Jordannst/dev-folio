@@ -252,6 +252,23 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 @keyframes leaf-unfold { from { opacity:0; transform:rotate(-14deg) scale(.04); } to { opacity:1; transform:rotate(0) scale(1); } }
 @keyframes leaf-sway { 0%,100% { transform:rotate(0); } 35% { transform:rotate(1.5deg); } 70% { transform:rotate(-1deg); } }
 .heading-word { display:inline-block; }
+
+/* Back to top on Home (wind.ts). The canvas redraws the calendar squares and dotted rules in place, so the originals hide at once. */
+.wind-canvas { position:fixed; inset:0 auto auto 0; z-index:49; pointer-events:none; }
+/* !important: `.system-list dd span + span` hides sibling spans. */
+.wind-word { display:inline-block!important; white-space:pre; }
+[data-gust] .cross-line::before, [data-gust] .calendar-day { opacity:0; }
+[data-gust] .cross-line::after, [data-gust] .calendar-month { opacity:0; transition:opacity .3s; }
+[data-gust] .calendar { overflow:visible; border-color:transparent; background-color:transparent; transition:border-color .35s,background-color .35s; }
+[data-gust] .experience-detail-wrap { overflow:visible!important; }
+[data-gust=leaving] .hero-leaf { visibility:hidden; }
+[data-gust=leaving] .system-list { border-color:transparent; }
+[data-gust=arriving] .system-list { transition:border-color .45s .2s; }
+.wind-pogo { position:fixed; inset:0 auto auto 0; z-index:51; pointer-events:none; will-change:translate; }
+.wind-swing { position:absolute; inset:0; }
+.wind-chute { position:absolute; left:-22%; bottom:48%; width:144%; overflow:visible; opacity:0; transform-origin:50% 86%; }
+.wind-line { fill:none; stroke:#7da585; stroke-width:2.4; stroke-linecap:round; }
+.wind-vein { fill:none; stroke:#0a1e1e; stroke-opacity:.24; stroke-width:1.8; stroke-linecap:round; }
 @media (prefers-reduced-motion:no-preference) {
   [data-reveal=pending] .heading-word { opacity:0; filter:blur(6px); transform:translateY(6px); }
   [data-reveal=pending] :is(.experience-row,.skill-list,.project-tabs,.project-card,.github-activity) { opacity:0; transform:translateY(12px); }

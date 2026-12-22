@@ -24,7 +24,7 @@ export function Companion() {
     let x = 0, direction = -1, width = 0, petWidth = 80;
     let lift = 0, velocity = 0, dropping = false, keyboardDrag = false, suppressClick = false;
     let drag: { id: number; startX: number; startY: number; x: number; lift: number; moved: boolean } | null = null;
-    let hovered = false, focused = false, visible = false, dialog = false;
+    let hovered = false, focused = false, visible = false, dialog = false, flying = false;
     let raf = 0, last = 0, idleDelay = 900;
     let departureSaved = false;
     let lastTap = 0, secretAge: number | null = null;
@@ -120,6 +120,7 @@ export function Companion() {
           if (pose === "curious") { direction = -1; cooldown = 30000; change("idle"); }
           else if (pose === "wave") { change("idle"); idleDelay = 500; }
           else if (pose === "land") { change("idle"); idleDelay = 450; }
+          else if (pose === "dizzy") change("wave");
           else if (pose === "sitDown") change("sit");
           else if (pose === "sit") change("standUp");
           else if (pose === "standUp") { cooldown = 30000; change("walk"); }
@@ -146,10 +147,9 @@ export function Companion() {
     };
     const sync = () => {
       cancelAnimationFrame(raf); raf = 0; last = 0;
-      const active = visible && !document.hidden && !reduced.matches && !dialog;
+      const active = visible && !document.hidden && !reduced.matches && !dialog && !flying;
       stage.dataset.paused = String(!active);
-      if (!active) { cancelReaction(); secretAge = null; delete pet.dataset.secret; }
-      if (!visible || document.hidden || dialog || reduced.matches) finish(true);
+      if (!active) { cancelReaction(); secretAge = null; delete pet.dataset.secret; finish(true); }
       if (reduced.matches) change("idle");
       if (active) raf = requestAnimationFrame(tick);
     };
@@ -240,6 +240,12 @@ export function Companion() {
     const blur = () => { focused = false; if (keyboardDrag) finish(); resumeSoon(); };
     const scroll = () => { if (drag || keyboardDrag || dropping) finish(true); };
     const onDialog = (event: Event) => { dialog = (event as CustomEvent<boolean>).detail; sync(); };
+    // ../wind.ts flies a stand-in while the real Pogo waits at his landing spot.
+    const onFlight = (event: Event) => {
+      flying = (event as CustomEvent<boolean>).detail;
+      stage.dataset.flying = String(flying);
+      sync(); change(flying ? "idle" : "dizzy");
+    };
     const onTheme = (event: Event) => {
       if (secretAge !== null) { secretAge = null; delete pet.dataset.secret; }
       const { light: next, delay } = (event as CustomEvent<{ light: boolean; delay: number }>).detail;
@@ -294,6 +300,7 @@ export function Companion() {
     window.addEventListener("beforeunload", saveDeparture); window.addEventListener("pagehide", saveDeparture);
     window.addEventListener("pageshow", visibility);
     document.addEventListener("portfolio:dialog", onDialog);
+    document.addEventListener("portfolio:flight", onFlight);
     return () => {
       save();
       cancelAnimationFrame(raf); intersection.disconnect(); sizing.disconnect(); themeObserver.disconnect();
@@ -308,6 +315,7 @@ export function Companion() {
       window.removeEventListener("beforeunload", saveDeparture); window.removeEventListener("pagehide", saveDeparture);
       window.removeEventListener("pageshow", visibility);
       document.removeEventListener("portfolio:dialog", onDialog);
+      document.removeEventListener("portfolio:flight", onFlight);
     };
   }, []);
 
