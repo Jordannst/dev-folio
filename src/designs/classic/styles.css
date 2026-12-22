@@ -155,7 +155,7 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
   :is(.hero-cta,.contact-button):hover .button-face svg { transform:translate(3px,-3px); }
   .command-trigger:hover { color:var(--foreground); }
   .theme-control:hover { background:color-mix(in srgb,var(--surface),var(--foreground) 5%); }
-  .back-top-control:hover svg { transform:translateY(-3px); }
+  .back-top-control:hover > svg { transform:translateY(-3px); }
 }
 .command-trigger:active::before,
 .command-trigger:active .button-face { transform:scale(.97); transition-duration:90ms; }
@@ -278,7 +278,10 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
   [data-reveal=shown] :is(.experience-row,.project-card):nth-child(3) { transition-delay:340ms; }
   [data-reveal=shown] :is(.experience-row,.project-card):nth-child(n+4) { transition-delay:420ms; }
 }
-.back-top-control { display: inline-flex; align-items: center; gap: 8px; margin-left: 24px; min-height: 44px; font-size: 14px; }
+.back-top-control { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-left: 24px; min-height: 44px; font-size: 14px; }
+.back-top-note { position: absolute; top: 100%; left: 8px; display: flex; gap: 8px; white-space: nowrap; font: 500 22px/1.15 var(--font-note), cursive; color: light-dark(#2362c6, #a2dff9); rotate: -3deg; }
+/* The shared arrow points down; flipped, it points up at the button. */
+.back-top-note svg { scale: 1 -1; margin-top: -6px; }
 .scroll-progress { position:fixed; bottom:0; height:2px; left:0; width:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#a6c9a9,#8da7ff); z-index:22; pointer-events:none; }
 .theme-transition::view-transition-group(root) { animation-timing-function:cubic-bezier(.19,1,.22,1); }
 .theme-transition::view-transition-old(root) { animation:none; z-index:-1; }

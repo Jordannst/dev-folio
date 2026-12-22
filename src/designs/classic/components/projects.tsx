@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { filterProjects, type Project, type ProjectFilter } from "@/data/portfolio";
-import { Icon } from "./icon";
+import { Icon, NoteArrow } from "./icon";
 import { ProjectPreview } from "./project-preview";
 import { AwardLink, SectionHeading } from "./site-frame";
 import styles from "./projects.module.css";
@@ -14,12 +14,6 @@ const filters: { id: ProjectFilter; label: string }[] = [
   { id: "ai", label: "AI" },
   { id: "business", label: "Business" },
 ];
-
-function NoteArrow() {
-  return <svg width="50" height="25" viewBox="0 0 50 25" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M48 3C32 1 17 6 3 22m1-9-1.5 9.6L11 22" />
-  </svg>;
-}
 
 export function Projects({ projects, archive = false }: { projects: Project[]; archive?: boolean }) {
   const [active, setActive] = useState<ProjectFilter>("all");

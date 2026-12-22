@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 import { cancelWind, rideWind } from "../wind";
-import { Icon } from "./icon";
+import { Icon, NoteArrow } from "./icon";
 
 function scrollOptions(target: number) {
   const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
@@ -88,6 +88,7 @@ export function SiteControls() {
 export function BackToTop() {
   return <button className="back-top-control" onClick={() => document.dispatchEvent(new Event("portfolio:scroll-top"))}>
     Back to top <Icon name="up" />
+    <span className="back-top-note" aria-hidden="true"><NoteArrow />try me!</span>
   </button>;
 }
 

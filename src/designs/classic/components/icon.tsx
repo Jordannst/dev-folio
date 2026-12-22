@@ -21,3 +21,9 @@ const paths = {
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name]} /></svg>;
 }
+
+export function NoteArrow() {
+  return <svg width="50" height="25" viewBox="0 0 50 25" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M48 3C32 1 17 6 3 22m1-9-1.5 9.6L11 22" />
+  </svg>;
+}
