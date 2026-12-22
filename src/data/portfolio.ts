@@ -1,3 +1,5 @@
+export const lldiktiArticle = "https://lldikti16.kemdiktisaintek.go.id/2026/12/mahasiswa-universitas-klabat-hasilkan-dua-aplikasi-kepegawaian-dan-kinerja-lldikti-xvi/";
+
 export const portfolio = {
   "profile": {
     "name": "Jordan Sutarto",
@@ -40,12 +42,18 @@ export const portfolio = {
       "role": "Software Engineer Intern (Full-Stack)",
       "type": "Internship",
       "startDate": "2026-07",
-      "endDate": null,
+      "endDate": "2026-12",
       "location": "Manado, North Sulawesi, Indonesia",
-      "summary": "Developing SIMPEG, an employee management information system, as a full-stack engineer.",
+      "systems": [
+        { "name": "SIMPEG", "description": "Improved data imports, leave tracking and approvals.", "short": "Employee records and leave" },
+        { "name": "SAKIP", "description": "Built tools for targets, action plans and progress reports.", "short": "Targets and action plans" }
+      ],
+      // Merged PRs authored by Jordannst as of December 2026. This is a snapshot, not a live counter.
+      "contributions": { "merged": 120, "asOf": "2026-12" },
+      "summary": "Contributed to SIMPEG and SAKIP as a full-stack engineering intern.",
       "highlights": [
-        "Build features with Laravel 12, PostgreSQL 17, and Tailwind CSS 4.",
-        "Maintain automated tests, static analysis, and CI quality checks in a containerized development workflow."
+        "Built features with Laravel 12, PostgreSQL 17, and Tailwind CSS 4.",
+        "Maintained automated tests, static analysis, and CI quality checks in a containerized development workflow."
       ],
       "tags": [
         "Laravel",
@@ -54,7 +62,7 @@ export const portfolio = {
         "Tailwind CSS",
         "Podman"
       ],
-      "sourceUrl": "https://www.linkedin.com/in/jordannst08/"
+      "sourceUrl": lldiktiArticle
     },
     {
       "organization": "KlabatDev",
@@ -168,7 +176,12 @@ export const portfolio = {
       "year": "2026",
       "role": "Full Stack Developer & AI Integration",
       "description": "A team-built civic reporting mobile app with location-based reports, government follow-up, and AI safety guidance.",
-      "award": "3rd place · ProxoCoris 2026",
+      "award": {
+        "label": "3rd place · ProxoCoris 2026",
+        "team": "Stackhorizon Uvics",
+        "category": "Mobile App Development",
+        "url": "https://www.proxocoris.com/id/winner/2026"
+      },
       "tags": [
         "React Native",
         "Expo",
@@ -278,7 +291,9 @@ export const portfolio = {
   ]
 };
 
-export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string; award?: string };
+export const caseSlugs = ["siaga", "contextual-rag-chat", "kassentix-pos", "klk-invoice-system", "simpeg"] as const;
+
+export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string };
 export type Experience = (typeof portfolio.experience)[number];
 export type ProjectFilter = 'all' | 'ai' | 'business';
 export function filterProjects(filter: ProjectFilter, projects: Project[] = portfolio.projects): Project[] {
