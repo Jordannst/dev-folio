@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readCompanionState, type CompanionState } from "../src/lib/companion-state.ts";
+import { companionPoses, readCompanionState, type CompanionState } from "../src/lib/companion-state.ts";
+import { glassesAnchors } from "../src/lib/companion-theme.ts";
+
+test("every companion frame has a glasses anchor", () => {
+  for (const { offset, durations } of Object.values(companionPoses)) assert.ok(glassesAnchors[offset + durations.length - 1]);
+});
 
 const snapshot: CompanionState = {
   version: 1, pose: "walk", frame: 3, xRatio: .32, liftRatio: 0,

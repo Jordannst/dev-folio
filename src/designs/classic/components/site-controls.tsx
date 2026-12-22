@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type MouseEve
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
+import { cancelWind, rideWind } from "../wind";
 import { Icon } from "./icon";
 
 function scrollOptions(target: number) {
@@ -60,7 +61,11 @@ export function SiteControls() {
       if (pathname === url.pathname) { history.pushState(null, "", href); requestAnimationFrame(() => focusDestination(id)); }
       else { pending.current = id; router.push(href, { scroll: false }); }
     };
+    // Restarting Lenis drops its remaining momentum, which would otherwise pull the page back down.
+    const jumpToTop = () => { lenis.current?.stop(); window.scrollTo({ top: 0, behavior: "instant" }); lenis.current?.start(); };
     function backToTop() {
+      // The gust is staged for Home. Other pages, short distances, and reduced motion keep the plain return.
+      if (lenis.current && document.querySelector(".hero") && window.scrollY > innerHeight * 1.5) { rideWind(jumpToTop); return; }
       const replay = () => {
         if (window.scrollY > 1) return;
         document.getElementById("home")?.focus({ preventScroll: true });
@@ -72,6 +77,7 @@ export function SiteControls() {
     document.addEventListener("portfolio:navigate", navigate);
     document.addEventListener("portfolio:scroll-top", backToTop);
     return () => {
+      cancelWind();
       document.removeEventListener("portfolio:navigate", navigate);
       document.removeEventListener("portfolio:scroll-top", backToTop);
     };
