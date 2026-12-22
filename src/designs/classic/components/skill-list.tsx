@@ -1,20 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./skill-list.module.css";
 
 const icons = ["javascript", "typescript", "python", "go", "php", "react", "react", "nextjs", "tailwindcss", "nodejs", "express", "laravel", "mongodb", "postgresql", "git", "figma"];
 
-type Label = { name: string; anchor: number; above: boolean };
+type Label = { name: string; style: CSSProperties };
 
 function positionLabel(name: string, button: HTMLButtonElement): Label {
   const grid = button.offsetParent as HTMLElement;
-  const anchor = (button.offsetLeft + button.offsetWidth / 2) / grid.clientWidth;
-  const { top, bottom } = grid.getBoundingClientRect();
-  // Use the nearest free edge of the grid so a label never covers another skill.
-  const above = top >= 44 && (button.offsetTop === 0 || bottom + 44 > innerHeight);
-  return { name, anchor, above };
+  const anchor = (button.offsetLeft + button.offsetWidth / 2) / grid.clientWidth * 100;
+  const rect = button.getBoundingClientRect();
+  // Stay next to the button, so a middle row's label never reads as the name of a skill in the last row.
+  const above = rect.top >= 44 && (button.offsetTop === 0 || rect.bottom + 44 > innerHeight);
+  const offset = 8 + (above ? grid.clientHeight - button.offsetTop : button.offsetTop + button.offsetHeight);
+  return { name, style: {
+    [above ? "bottom" : "top"]: offset, left: `${anchor}%`, translate: `${-anchor}%`,
+    // Inside the grid the label overlaps another row: let taps and hover reach the skill underneath.
+    pointerEvents: offset < grid.clientHeight ? "none" : undefined,
+  } };
 }
 
 export function SkillList({ skills }: { skills: { name: string }[] }) {
@@ -61,10 +66,7 @@ export function SkillList({ skills }: { skills: { name: string }[] }) {
           }}>
           <Image src={`/icons/${icon}.svg`} width={21} height={21} alt="" className={["nextjs", "express"].includes(icon) ? styles.monoIcon : undefined} />
         </button>
-        {active?.name === name && <span className={styles.label} aria-hidden="true" data-above={active.above}
-          style={{ left: `${active.anchor * 100}%`, translate: `${-active.anchor * 100}%` }}>
-          {name}
-        </span>}
+        {active?.name === name && <span className={styles.label} aria-hidden="true" style={active.style}>{name}</span>}
       </div>;
     })}
   </div>;

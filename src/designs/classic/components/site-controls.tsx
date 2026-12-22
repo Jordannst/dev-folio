@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
@@ -34,13 +34,23 @@ export function SiteControls() {
     lenis.current?.stop();
     if (!document.querySelector('[role="dialog"]')) lenis.current?.start();
   }, [pathname]);
+  // A plain #hash link leaves a history entry without router state, and Next ignores Back to such an entry.
+  useEffect(() => {
+    const adopt = () => { if (!history.state) history.replaceState(null, "", location.href); };
+    window.addEventListener("hashchange", adopt);
+    return () => window.removeEventListener("hashchange", adopt);
+  }, []);
   useEffect(() => {
     function focusDestination(id: string) {
       const heading = document.getElementById(id); if (!heading) return;
       heading.focus({ preventScroll: true });
       // Use a numeric target so Lenis does not also subtract CSS scroll padding/margin.
       const target = Math.max(0, window.scrollY + heading.getBoundingClientRect().top - 96);
-      if (lenis.current) lenis.current.scrollTo(target, scrollOptions(target));
+      if (lenis.current) {
+        // Lenis re-measures 250 ms after a route change; until then it clamps to the previous page's height.
+        lenis.current.resize();
+        lenis.current.scrollTo(target, scrollOptions(target));
+      }
       else window.scrollTo({ top: target, behavior: "instant" });
     }
     if (pending.current) { const id = pending.current; pending.current = null; requestAnimationFrame(() => focusDestination(id)); }
@@ -75,19 +85,22 @@ export function BackToTop() {
   </button>;
 }
 
+function subscribeTheme(update: () => void) {
+  document.addEventListener("portfolio:theme", update);
+  return () => document.removeEventListener("portfolio:theme", update);
+}
+
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  // Each page mounts its own toggle, so the first client render must already match the document.
+  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => true);
   const themeTransition = useRef<ViewTransition | null>(null);
-  useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
-  }, []);
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     themeTransition.current?.skipTransition();
     const animate = !!document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const apply = () => {
       const next = document.documentElement.dataset.theme !== "dark";
-      flushSync(() => { document.documentElement.dataset.theme = next ? "dark" : "light"; setDark(next); });
-      document.dispatchEvent(new CustomEvent("portfolio:theme", { detail: { light: !next, delay: animate ? 450 : 0 } }));
+      document.documentElement.dataset.theme = next ? "dark" : "light";
+      flushSync(() => { document.dispatchEvent(new CustomEvent("portfolio:theme", { detail: { light: !next, delay: animate ? 450 : 0 } })); });
       try { localStorage.setItem("portfolio-theme", next ? "dark" : "light"); } catch { /* Keep the selection for this session. */ }
     };
     if (!animate) { apply(); return; }
