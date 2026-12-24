@@ -244,10 +244,10 @@ export const portfolio = {
         "Prisma",
         "Socket.io"
       ],
-      "image": "/images/kassentix-showcase-first-frame.jpg",
+      "image": "/images/kassentix-demo-first-frame.jpg",
       "imageWidth": 1280,
       "imageHeight": 720,
-      "previewVideo": "/videos/kassentix-showcase-720p60.mp4",
+      "previewVideo": "/videos/kassentix-demo-720p60.mp4",
       "links": [
         {
           "label": "Live",
