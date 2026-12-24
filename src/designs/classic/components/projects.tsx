@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, ViewTransition } from "react";
 import { filterProjects, type Project, type ProjectFilter } from "@/data/portfolio";
 import { Icon, NoteArrow } from "./icon";
 import { ProjectPreview } from "./project-preview";
+import { SiagaDemo, type DemoHandle } from "./siaga-demo";
 import { AwardLink, SectionHeading } from "./site-frame";
 import styles from "./projects.module.css";
 
@@ -38,7 +39,6 @@ export function Projects({ projects, archive = false }: { projects: Project[]; a
             <span>{label}</span>
           </button>
         ))}
-        {!archive && visible[0]?.award && <NoteArrow />}
       </div>
     </div>
     <div id="project-panel" role="tabpanel" aria-labelledby={`tab-${active}`} tabIndex={0} className={styles.grid} key={active}>
@@ -53,6 +53,8 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const card = useRef<HTMLElement>(null);
+  const demo = useRef<DemoHandle>(null);
+  const [demoOpen, setDemoOpen] = useState(false);
   const featured = project.slug === "siaga";
   const href = `/projects/${project.slug}`;
   const sizes = featured
@@ -71,6 +73,11 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
     <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
       {project.previewVideo
         ? <ProjectPreview src={project.previewVideo} poster={project.image} title={project.title} href={href}
+            demo={featured ? {
+              warm: () => demo.current?.warm(),
+              open: origin => demo.current?.open(origin),
+              suspended: demoOpen,
+            } : undefined}
             active={hovered || focused} preload={preload} sizes={sizes} />
         : <Link className={styles.frame} href={href} transitionTypes={["nav-forward"]}>
             <Image src={project.image} alt={`Read the ${project.title} case study`} width={project.imageWidth} height={project.imageHeight} preload={preload} sizes={sizes} />
@@ -91,6 +98,7 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
       {(!featured || archive) && <p className={styles.description}>{project.description}</p>}
       {archive && <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
       <div className={styles.actions}>
+        {featured && <SiagaDemo ref={demo} poster={project.image} onOpenChange={setDemoOpen} />}
         <Link href={href} className={styles.read} transitionTypes={["nav-forward"]} aria-label={`Read case study: ${project.title}`}>
           Read case study <Icon name="arrow" />
         </Link>

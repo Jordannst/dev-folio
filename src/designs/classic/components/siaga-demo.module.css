@@ -1,0 +1,127 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  background: none;
+  color: var(--foreground);
+  border: 0;
+  max-height: none;
+  max-width: none;
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  outline: 0;
+  overscroll-behavior: contain;
+  isolation: isolate;
+}
+.dialog::backdrop {
+  background: transparent;
+}
+.dialog iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: transparent;
+  /* Match the demo's own scheme, or browsers paint the frame opaque in the light theme. */
+  color-scheme: dark;
+  z-index: 2;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: light-dark(#e4edf5a3, #050a11aa);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.dialog[data-phase="loading"] :is(.veil, iframe) {
+  visibility: hidden;
+}
+.dialog[data-drawing] :is(.veil, iframe) {
+  visibility: visible;
+  opacity: 0.005;
+}
+.dialog[data-drawing]:not([open]) {
+  display: block;
+  pointer-events: none;
+  /* Above the page: a layer behind the text would change how the text is smoothed. */
+  z-index: 99;
+}
+.dialog:not([data-phase="open"]) iframe {
+  pointer-events: none;
+}
+.dialog .fly,
+.dialog .shot,
+.dialog .heading {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: top left;
+  display: block;
+}
+.dialog .shot {
+  z-index: 5;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent 32%, black 68%);
+  mask-size: 320% 100%;
+  mask-repeat: no-repeat;
+}
+.dialog .heading {
+  white-space: nowrap;
+  line-height: 0.98;
+  font-family: var(--font-instrument-serif), serif;
+  letter-spacing: -0.04em;
+}
+.dialog .fly {
+  z-index: 6;
+  background: url("/images/pogo.webp") 0 0 / 800% 400% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 3px #06305345);
+}
+html:has(.dialog[open]) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html:has(.dialog[open]) :global(.scroll-progress) {
+  visibility: hidden;
+}
+
+.loading {
+  display: none;
+}
+.dialog[data-phase="loading"] .loading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: absolute;
+  inset: auto 0 7%;
+  margin: auto;
+  width: max-content;
+  padding: 0 16px;
+  color: white;
+  background: #10253a;
+  border-radius: 9px;
+  animation: enter 0.18s 0.35s both;
+}
+.loading button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-phase="loading"] .loading {
+    animation: none;
+  }
+}
