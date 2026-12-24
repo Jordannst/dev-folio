@@ -7,11 +7,11 @@ import styles from "./siaga-demo.module.css";
 
 type Exhibit = { prepare(): void; arrive(keyboard: boolean): void; cleanup(): void; readonly active: boolean };
 export type DemoHandle = { warm(): void; open(origin: HTMLButtonElement): void };
-type Props = { ref: RefObject<DemoHandle | null>; onOpenChange: (open: boolean) => void };
+type Props = { ref: RefObject<DemoHandle | null>; poster: string; onOpenChange: (open: boolean) => void };
 const demoHash = "#siaga-demo";
 const notify = (open: boolean) => document.dispatchEvent(new CustomEvent("portfolio:dialog", { detail: open }));
 
-// The map owns its canvas, input handlers and animation loop in a same-origin frame.
+// The map owns its markup, input handlers and animation loop in a same-origin frame.
 // Share the fonts Next already loaded, without copying hashed files from the build.
 function shareFonts(doc: Document) {
   const parent = getComputedStyle(document.body);
@@ -31,7 +31,7 @@ function shareFonts(doc: Document) {
   doc.head.append(styles);
 }
 
-export function SiagaDemo({ ref, onOpenChange }: Props) {
+export function SiagaDemo({ ref, poster, onOpenChange }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [resume, setResume] = useState(false);
@@ -46,6 +46,7 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
     const { signal } = controller;
     let frame: HTMLIFrameElement | undefined;
     let ready: Promise<Exhibit | null> | undefined;
+    let drawn: Promise<void> | undefined;
     let api: Exhibit | null = null;
     let origin = button;
     let cover: HTMLElement;
@@ -75,14 +76,31 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
         }, { once: true });
       });
       frame = view;
+      drawn = undefined;
       dialog.append(view);
       return ready;
+    }
+
+    // The first drawing can keep the GPU busy for most of a second. Do it unseen, before anything moves.
+    function draw() {
+      return drawn ??= (async () => {
+        const view = frame!;
+        view.inert = true;
+        dialog.dataset.drawing = "";
+        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+        delete dialog.dataset.drawing;
+        view.inert = false;
+      })();
     }
 
     function warm() {
       if (dialog.open) return;
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      if (!connection?.saveData && !loadFailed) void load();
+      if (!connection?.saveData && !loadFailed) void load().then(exhibit => {
+        if (!exhibit || drawn || dialog.open || signal.aborted) return;
+        exhibit.prepare();
+        return draw();
+      }).catch(() => { /* Opening the demo reports the failure. */ });
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       sprite.getAnimations().forEach(a => a.cancel());
       sprite.animate([0,14,15,16,17,18,19,20,0].map((n,i) => ({
@@ -137,6 +155,8 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       } catch {
         return unavailable();
       }
+      await draw();
+      if (signal.aborted || current !== attempt) return;
       if (!fromHistory) history.pushState({ siaga: true }, "", demoHash);
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       if (signal.aborted || current !== attempt) return;
@@ -145,6 +165,8 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       if (signal.aborted || current !== attempt) return;
       phase("open");
       api.arrive(keyboard);
+      // The case study opens with this image, and the demo leads there.
+      new Image().src = poster;
       if (queued) { queued = false; requestClose(); }
     }
 
@@ -207,7 +229,7 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       if (dialog.open) { api?.cleanup(); dialog.close(); notify(false); }
       frame?.remove();
     };
-  }, [ref, onOpenChange]);
+  }, [ref, poster, onOpenChange]);
 
   return <>
     <button ref={trigger} className={cardStyles.demoButton} type="button" aria-haspopup="dialog"

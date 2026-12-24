@@ -1,6 +1,5 @@
 import { geometry, streetNetwork } from "./roads.js";
 import { streets } from "./streets.js";
-import { paintCity } from "./city.js";
 import { icons } from "./icons.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -503,8 +502,7 @@ let progress = 0,
   cam,
   flat = false,
   zoom = 1,
-  pan = { x: 0, y: 0 },
-  painted = false;
+  pan = { x: 0, y: 0 };
 const coords = () => geometry.coords(pos);
 const task = () => ["send", "dispatch", "travel", proof ? "resolve" : "photo", "resolve", "result"][step];
 const amount = (meters) => (meters >= 1000 ? (meters / 1000).toFixed(1) + " km" : Math.round(meters) + " m");
@@ -1298,11 +1296,6 @@ $("#officeIcon").innerHTML = icon("Buildings", 19, "bold");
 $("#vehicle").innerHTML =
   '<svg viewBox="0 0 22 22" aria-hidden="true"><path fill="white" d="M11 0L21 21l-10-4-10 4Z"/></svg>';
 $("#grip").innerHTML = icon("CaretLeft", 16, "bold") + icon("CaretRight", 16, "bold");
-function paint() {
-  if (painted) return;
-  paintCity($("#city"));
-  painted = true;
-}
 new ResizeObserver(() => {
   if (!scene.clientWidth || !cam || !active) return;
   if (step !== 2) cancelAnimationFrame(frameId);
@@ -1324,7 +1317,6 @@ low.addEventListener("change", () => {
 });
 window.siaga = {
   prepare() {
-    paint();
     if (step === 5) reset(false);
     else render();
     window.scrollTo(0, 0);

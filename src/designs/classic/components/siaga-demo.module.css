@@ -41,6 +41,16 @@
 .dialog[data-phase="loading"] :is(.veil, iframe) {
   visibility: hidden;
 }
+.dialog[data-drawing] :is(.veil, iframe) {
+  visibility: visible;
+  opacity: 0.005;
+}
+.dialog[data-drawing]:not([open]) {
+  display: block;
+  pointer-events: none;
+  /* Above the page: a layer behind the text would change how the text is smoothed. */
+  z-index: 99;
+}
 .dialog:not([data-phase="open"]) iframe {
   pointer-events: none;
 }

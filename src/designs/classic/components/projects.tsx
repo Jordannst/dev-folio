@@ -99,7 +99,7 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
       {(!featured || archive) && <p className={styles.description}>{project.description}</p>}
       {archive && <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
       <div className={styles.actions}>
-        {featured && <SiagaDemo ref={demo} onOpenChange={setDemoOpen} />}
+        {featured && <SiagaDemo ref={demo} poster={project.image} onOpenChange={setDemoOpen} />}
         <Link href={href} className={styles.read} transitionTypes={["nav-forward"]} aria-label={`Read case study: ${project.title}`}>
           Read case study <Icon name="arrow" />
         </Link>
