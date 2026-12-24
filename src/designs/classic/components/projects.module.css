@@ -36,8 +36,6 @@
   text-underline-offset: 8px;
 }
 
-.tabs > svg { display: none; }
-
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -209,7 +207,6 @@
   .header { margin-bottom: 12px; }
   .header > :global(.section-heading) { flex-basis: 100%; padding-bottom: 0; }
   .tabs { margin-left: -9px; gap: 8px; }
-  .tabs > svg { display: block; margin-left: 10px; transform: rotate(-17deg); color: light-dark(#2b6de8, #a2dff9); }
   .grid { row-gap: 32px; }
   .frame { border-radius: 10px; }
   .card, .card[data-project=siaga] { gap: 10px; }

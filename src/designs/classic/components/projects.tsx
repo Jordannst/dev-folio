@@ -39,7 +39,6 @@ export function Projects({ projects, archive = false }: { projects: Project[]; a
             <span>{label}</span>
           </button>
         ))}
-        {!archive && visible[0]?.award && <NoteArrow />}
       </div>
     </div>
     <div id="project-panel" role="tabpanel" aria-labelledby={`tab-${active}`} tabIndex={0} className={styles.grid} key={active}>
