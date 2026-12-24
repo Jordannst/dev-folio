@@ -55,6 +55,7 @@ export async function transition(card: HTMLElement, dialog: HTMLDialogElement, c
   window.addEventListener("resize", finish);
   reduced.addEventListener("change", finish);
   signal.addEventListener("abort", finish);
+  dialog.addEventListener("close", finish);
   try {
     const titleBox = inner("h1").getBoundingClientRect();
     const heading = card.querySelector("h2,h3")!.getBoundingClientRect();
@@ -112,6 +113,7 @@ export async function transition(card: HTMLElement, dialog: HTMLDialogElement, c
     window.removeEventListener("resize", finish);
     reduced.removeEventListener("change", finish);
     signal.removeEventListener("abort", finish);
+    dialog.removeEventListener("close", finish);
     animations.forEach(a => a.cancel());
     layers.forEach(el => el.remove());
     doc.body.classList.remove("moving");

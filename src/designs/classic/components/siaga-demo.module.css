@@ -26,6 +26,8 @@
   border: none;
   display: block;
   background: transparent;
+  /* Match the demo's own scheme, or browsers paint the frame opaque in the light theme. */
+  color-scheme: dark;
   z-index: 2;
 }
 .veil {

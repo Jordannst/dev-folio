@@ -466,10 +466,15 @@ function modal(type) {
     };
   }
 }
-dialog.addEventListener("click", (e) => {
-  if (e.target !== dialog) return;
+// A drag that starts inside also ends in a click out here, so both the press and the release must be outside.
+let pressed = false;
+function onBackdrop(e) {
+  if (e.target !== dialog) return false;
   const b = rect(dialog);
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
+  return e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom;
+}
+dialog.addEventListener("click", (e) => {
+  if (pressed && onBackdrop(e)) dialog.close();
 });
 
 const network = streetNetwork(streets.roads);
@@ -579,6 +584,9 @@ function cameraTarget() {
     c.angle = flat ? 0 : c.angle + k * (-0.3 + 0.18 * Math.sin(progress * Math.PI));
     c.tilt = flat ? 0 : c.tilt + k * (0.17 - end * 0.13);
   }
+  // Zoom around the pin, so it keeps its place on screen.
+  c.x += (pos.x - c.x) * (1 - 1 / zoom);
+  c.y += (pos.y - c.y) * (1 - 1 / zoom);
   c.s *= zoom;
   c.x += pan.x;
   c.y += pan.y;
@@ -602,6 +610,10 @@ function layoutComparison() {
   $("#beforeText").style.opacity = split.value < 24 ? "0" : "1";
   $("#afterText").style.opacity = split.value > 76 ? "0" : "1";
   placePet(compare.offsetLeft + x, rect(compare).top - rect(scene).top + compare.clientHeight * 0.56 - 23);
+}
+function outside({ x, y }) {
+  const { w, h } = sceneSize();
+  return x < 0 || x > w || y < 30 || y > h - 18;
 }
 function draw(c) {
   cam = c;
@@ -627,7 +639,8 @@ function draw(c) {
     target = project(pos),
     post = project(network.post);
   const town = project({ x: 1650, y: 852 });
-  const flipHint = target.x > w - 155;
+  // The hint reaches about 180px to the right of the pin, or 130px on phones.
+  const flipHint = target.x > w - (compact.matches ? 155 : 195);
   const showHint = step === 0 && target.y >= 120 && !drag;
   // Reserve the handwritten hint's footprint without forcing layout on every camera frame.
   const hintX = target.x + (flipHint ? -1 : 1) * (compact.matches ? 78 : 108);
@@ -644,7 +657,7 @@ function draw(c) {
   $("#annotation").hidden = !showHint;
   $("#annotation").classList.toggle("flipped", flipHint);
   office.hidden = post.x < 20 || post.y < 72 || post.x > w - 20 || post.y > h - 72 || after;
-  pin.hidden = target.x < 0 || target.x > w || target.y < 30 || target.y > h - 18 || step === 3;
+  pin.hidden = outside(target) || step === 3;
   if (step === 2) {
     const current = trip.at(progress),
       at = project(current),
@@ -669,8 +682,9 @@ function draw(c) {
     scene.style.setProperty("--lx", x + 18 + "px");
     scene.style.setProperty("--ly", y - 52 + "px");
   }
-  $("#in").disabled = zoom >= 1.78;
-  $("#out").disabled = zoom <= 0.86;
+  // Not `disabled`: that would drop keyboard focus at the last zoom step.
+  $("#in").setAttribute("aria-disabled", zoom >= 1.78);
+  $("#out").setAttribute("aria-disabled", zoom <= 0.86);
 }
 function updateRoute() {
   trip = network.route(pos);
@@ -747,12 +761,15 @@ function movePin(p, finish) {
   if (!selected) return;
   pos = selected;
   updateRoute();
-  draw(cam);
-  if (finish) {
-    fit();
-    announce(coords());
-    pose([6, 7, 8, 9, 10, 11, 12, 13], 90);
+  if (!finish) {
+    draw(cam);
+    return;
   }
+  pan = { x: 0, y: 0 };
+  // A pin outside the view is hidden and loses focus, so jump to it instead of gliding.
+  frameTo(cameraTarget(), outside(project(pos)) ? 0 : 580);
+  announce(coords());
+  pose([6, 7, 8, 9, 10, 11, 12, 13], 90);
 }
 function localPoint(e) {
   const b = rect(scene);
@@ -808,6 +825,8 @@ for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
   });
 pin.addEventListener("keydown", (e) => {
   const delta = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  // Finish the previous glide first. Restarting it on every key repeat leaves the camera behind the pin.
+  if (delta) draw(cameraTarget());
   if (e.key === "Home") {
     e.preventDefault();
     movePin(network.home, true);
@@ -1245,8 +1264,13 @@ document.addEventListener("click", (e) => {
       break;
   }
 });
+// While a photo is taken the stage is inert, so a click on it lands on the body too.
+const onMargin = (e) => e.target === document.body && !busy;
+document.addEventListener("pointerdown", (e) => {
+  pressed = onMargin(e) || onBackdrop(e);
+});
 document.body.addEventListener("click", (e) => {
-  if (e.target === document.body) leave();
+  if (pressed && onMargin(e)) leave();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) e.preventDefault();

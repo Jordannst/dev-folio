@@ -995,6 +995,8 @@ dialog #answer {
 }
 #fade {
   pointer-events: none;
+  /* Its own layer: without one, Chrome stops painting the fade once the map is scaled up. */
+  will-change: transform;
   background:
     linear-gradient(to bottom, #020c1bf7, #0614299c 12%, transparent 33%, transparent 67%, #061226b3 87%, #050e1dfa),
     linear-gradient(90deg, #0411276b, transparent 27%, transparent 58%, #08152baa),
@@ -1109,7 +1111,7 @@ nav {
   font-size: 12px;
   font-weight: 660;
 }
-#tools button:disabled {
+#tools button[aria-disabled="true"] {
   opacity: 0.52;
 }
 #tools div button {
@@ -1468,7 +1470,6 @@ nav {
   flex: 1;
   overflow-y: auto;
   scrollbar-width: thin;
-  overscroll-behavior: contain;
 }
 #card > * {
   flex-shrink: 0;

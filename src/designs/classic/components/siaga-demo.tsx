@@ -54,7 +54,6 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
     let closing = false;
     let queued = false;
     let loadFailed = false;
-    let timeout: number | undefined;
     const phase = (name: string) => { dialog.dataset.phase = name; };
     const archive = location.pathname.endsWith("/projects");
     const atDemo = () => location.hash === demoHash;
@@ -66,12 +65,13 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       view.src = "/demos/siaga/index.html";
       view.addEventListener("siaga:close", requestClose);
       ready = new Promise<Exhibit | null>(resolve => {
-        timeout = window.setTimeout(() => resolve(null), 15000);
         view.addEventListener("load", () => {
-          clearTimeout(timeout);
-          const exhibit = (view.contentWindow as (Window & { siaga?: Exhibit }) | null)?.siaga;
+          // A failed request still fires load, on a cross-origin error page without a readable document.
+          const doc = view.contentDocument;
+          const exhibit = doc && (view.contentWindow as Window & { siaga?: Exhibit }).siaga;
           resolve(exhibit ?? null);
-          if (exhibit && view.contentDocument) shareFonts(view.contentDocument);
+          if (exhibit) shareFonts(doc);
+          else { view.remove(); ready = undefined; }
         }, { once: true });
       });
       frame = view;
@@ -91,6 +91,9 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
     }
 
     function dismiss() {
+      attempt++;
+      queued = false;
+      phase("closed");
       dialog.close();
       notify(false);
       onOpenChange(false);
@@ -103,7 +106,6 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       frame?.remove();
       ready = undefined;
       api = null;
-      queued = false;
       loadFailed = true;
       setFailed(true);
       if (atDemo()) history.replaceState(null, "", archive ? location.pathname : "#projects");
@@ -121,7 +123,10 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       dialog.showModal();
       notify(true);
       onOpenChange(true);
-      const exhibit = await load();
+      // Count from the click: a hover can start this download long before anyone waits for it.
+      let timeout = 0;
+      const exhibit = await Promise.race([load(), new Promise<null>(resolve => { timeout = window.setTimeout(resolve, 15000, null); })]);
+      clearTimeout(timeout);
       if (signal.aborted || current !== attempt) return;
       if (!exhibit || !frame?.contentDocument) return unavailable();
       api = exhibit;
@@ -137,7 +142,7 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
       if (signal.aborted || current !== attempt) return;
       phase("opening");
       await transition(card, dialog, cover, true, signal);
-      if (signal.aborted) return;
+      if (signal.aborted || current !== attempt) return;
       phase("open");
       api.arrive(keyboard);
       if (queued) { queued = false; requestClose(); }
@@ -145,11 +150,7 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
 
     async function hide() {
       if (!dialog.open || closing) return;
-      if (dialog.dataset.phase === "loading") {
-        attempt++;
-        dismiss();
-        return;
-      }
+      if (dialog.dataset.phase === "loading") { dismiss(); return; }
       if (dialog.dataset.phase !== "open") { queued = true; return; }
       closing = true;
       phase("closing");
@@ -185,6 +186,13 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
     window.addEventListener("hashchange", syncHistory, { signal });
     window.addEventListener("keydown", shortcut, { signal, capture: true });
     dialog.addEventListener("cancel", event => { event.preventDefault(); requestClose(); }, { signal });
+    // Browsers let a page cancel only one close request per interaction, so a second Escape or Back closes the dialog anyway.
+    dialog.addEventListener("close", () => {
+      if (dialog.open || dialog.dataset.phase === "closed") return;
+      api?.cleanup();
+      setResume(!!api?.active);
+      dismiss();
+    }, { signal });
     dialog.querySelector("button")!.addEventListener("click", requestClose, { signal });
     if (atDemo()) {
       requestAnimationFrame(() => {
@@ -195,7 +203,6 @@ export function SiagaDemo({ ref, onOpenChange }: Props) {
     }
     return () => {
       controller.abort();
-      clearTimeout(timeout);
       ref.current = null;
       if (dialog.open) { api?.cleanup(); dialog.close(); notify(false); }
       frame?.remove();
