@@ -84,11 +84,17 @@ type PreviewProps = {
   sizes: string;
   active: boolean;
   preload?: boolean;
+  demo?: {
+    warm: () => void;
+    open: (origin: HTMLButtonElement) => void;
+    suspended: boolean;
+  };
 };
 
-export function ProjectPreview({ src, poster, title, href, sizes, active, preload = false }: PreviewProps) {
+export function ProjectPreview({ src, poster, title, href, sizes, active, preload = false, demo }: PreviewProps) {
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const pointed = useRef(false);
   const [canAutoPlay, setCanAutoPlay] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
@@ -97,7 +103,7 @@ export function ProjectPreview({ src, poster, title, href, sizes, active, preloa
   const [failed, setFailed] = useState(false);
   const feed = useRef<Feed>({ next: 0, size: Infinity, active: false, running: false, closed: false });
   // Explicit play/stop wins over hover until focus and pointer both leave the card.
-  const shouldPlay = !failed && visible && pageVisible && (manual ?? (active && canAutoPlay));
+  const shouldPlay = !demo?.suspended && !failed && visible && pageVisible && (manual ?? (active && canAutoPlay));
   useEffect(() => { if (!active) setManual(null); }, [active]);
 
   useEffect(() => {
@@ -143,10 +149,21 @@ export function ProjectPreview({ src, poster, title, href, sizes, active, preloa
     return () => element.pause();
   }, [shouldPlay, src]);
 
+  const image = <Image src={poster} alt={`${title} application preview`} width={1920} height={1080} preload={preload} sizes={sizes} />;
   return <div ref={frame} className={styles.frame} data-playing={playing && shouldPlay}>
-    <Link className={styles.thumbnail} href={href} transitionTypes={["nav-forward"]} aria-label={`Open ${title} case study`}>
-      <Image src={poster} alt={`${title} application preview`} width={1920} height={1080} preload={preload} sizes={sizes} />
-    </Link>
+    {demo
+      ? <button type="button" className={styles.thumbnail} aria-haspopup="dialog" aria-label={`Try ${title} interactive demo`}
+          onPointerMove={event => {
+            // A scrolling page can enter a stationary pointer. Wait for intent before loading the map.
+            if (event.pointerType === "mouse" && !pointed.current) {
+              pointed.current = true;
+              demo.warm();
+            }
+          }}
+          onFocus={demo.warm} onClick={event => demo.open(event.currentTarget)}>{image}</button>
+      : <Link className={styles.thumbnail} href={href} transitionTypes={["nav-forward"]} aria-label={`Open ${title} case study`}>
+          {image}
+        </Link>}
     <video ref={video} preload="none"
       width={1280} height={720} muted loop playsInline disablePictureInPicture aria-hidden="true"
       onPlaying={event => setPlaying(!event.currentTarget.paused)} onError={() => setFailed(true)}

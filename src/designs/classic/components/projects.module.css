@@ -230,3 +230,59 @@
     text-underline-offset: 7px;
   }
 }
+
+@media (min-width:1024px){
+  /* Preserve the video aspect ratio and leave room for the one-line caption. */
+  .card[data-project=siaga]{
+    width:min(100%,max(90%,600px));
+    justify-self:center;
+    gap:14px;
+  }
+}
+.card[data-project=siaga] .actions{
+  width:100%; gap:6px clamp(14px,2vw,23px); flex-wrap:wrap;
+}
+.card[data-project=siaga] .actions .read{
+  padding:0;border:none;border-radius:0;font-weight:500;
+}
+.demoButton{
+  isolation:isolate;display:inline-flex;align-items:center;justify-content:center;
+  position:relative;min-height:42px;padding:0 15px 0 6px;gap:4px;font:560 14px var(--font-inter),sans-serif;
+  color:#10253a;background:light-dark(#dcf0ff,#b6e2fa);border-radius:7px;
+  border:1px solid light-dark(#a1c7df,#b9e1ff);box-shadow:0 2px 0 light-dark(#9bbbcb,#46728f);
+  transition:box-shadow .2s,background .24s,translate .18s;
+}
+.demoButton:hover{background:#daf1ff;box-shadow:0 3px 0 light-dark(#98b5ca,#477692);translate:0 -1px}
+.demoButton:active{translate:0 2px;box-shadow:none}
+.demoSprite{
+  display:block;flex:none;width:38px;height:30.4px;background:url('/images/pogo.webp') 0 0/800% 400% no-repeat;
+  image-rendering:pixelated;position:relative;top:-2px;filter:drop-shadow(0 1px 0 #0a2e5a45);transform-origin:50% 100%
+}
+button.thumbnail{cursor:zoom-in}
+@media(max-width:639px){
+ .card[data-project=siaga] .actions{gap:4px 14px;padding-top:7px}
+ .card[data-project=siaga] .actions a:last-of-type{margin-left:auto;font-size:0;gap:0;width:38px;border:1px solid var(--border);border-radius:7px;min-height:38px}
+ .card[data-project=siaga] .actions a:last-of-type svg:last-child{display:none}
+ .card[data-project=siaga] .actions a:last-of-type svg:first-child{width:18px;height:18px}
+ .demoButton{min-height:39px;padding-right:12px}
+}
+@media(max-width:410px){
+ .card[data-project=siaga] .actions{column-gap:10px}
+ .card[data-project=siaga] .actions .read{font-size:13px}
+ .demoButton{gap:1px;padding:0 10px 0 3px}
+}
+@media(max-width:365px){
+ .card[data-project=siaga] .actions{column-gap:5px}
+ .card[data-project=siaga] .actions .read svg{display:none}
+ .demoButton{font-size:13px;gap:1px;padding:0 7px 0 1px}
+}
+@media (prefers-reduced-motion:reduce){
+ .demoButton{transition:none}
+ .demoButton:is(:hover,:active){translate:none}
+}
+
+
+@media (width <= 410px) { .demoLong { display:none } }
+
+.card[data-animating-siaga] :is(.demoSprite, .frame, h2, h3) { visibility: hidden; }
+.demoError { width: 100%; font-size: 14px; color: var(--muted); }

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>SIAGA × Pogo · Jordan Sutarto</title>
+    <meta name="robots" content="noindex" />
+    <link rel="modulepreload" href="./streets.js" />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <section id="scene">
+        <div id="map" role="group">
+          <div id="world">
+            <canvas id="city" width="3600" height="2400" aria-hidden="true"></canvas>
+            <svg viewBox="0 0 3600 2400" id="directions" fill="none" aria-hidden="true">
+              <path id="routeHalo" />
+              <path id="routeBase" />
+              <path id="routeLine" />
+              <path id="routeCore" />
+            </svg>
+          </div>
+          <div id="fade"></div>
+          <span id="district" aria-hidden="true">Airmadidi</span>
+          <div id="office" aria-hidden="true"><span id="officeIcon"></span><span id="postTitle"></span></div>
+          <div id="vehicle" aria-hidden="true"></div>
+          <button id="pin" aria-describedby="pinHelp">
+            <span class="waves"></span>
+            <svg class="marker" viewBox="0 0 58 73" aria-hidden="true">
+              <defs>
+                <linearGradient id="enamel" x2="0.36" y2="1">
+                  <stop stop-color="#ffac73" />
+                  <stop offset=".32" stop-color="#ff8052" />
+                  <stop offset="1" stop-color="#e64520" />
+                </linearGradient>
+              </defs>
+              <path
+                id="drop"
+                d="M29 71C27 71 2 46 2 29a27 27 0 1 1 54 0C56 46 31 71 29 71Z"
+                fill="url(#enamel)"
+                stroke="#ffca9b"
+                stroke-width="1.7"
+              />
+              <circle cx="29" cy="29" r="19" fill="#ffefe3" />
+              <path
+                id="alert"
+                fill="#f46532"
+                d="M29 16l14 24H15z"
+                stroke="#f46532"
+                stroke-linejoin="round"
+                stroke-width="2"
+              />
+              <path id="exclaim" stroke="white" stroke-width="3.4" stroke-linecap="round" d="M29 25v6m0 5v.1" />
+              <path
+                id="check"
+                stroke="#197568"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                fill="none"
+                d="M19 29l7 7 13-14"
+              />
+            </svg>
+            <span id="annotation"
+              ><svg
+                viewBox="0 0 56 40"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.1"
+                aria-hidden="true"
+              >
+                <path d="M54 5Q23 2 5 33M6 19l-2 16 15-3" /></svg
+              ><span id="hint"></span
+            ></span>
+          </button>
+        </div>
+        <div id="tools">
+          <button data-action="view" id="view"></button>
+          <div>
+            <button data-action="in" id="in">
+              <svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14" /></svg>
+            </button>
+            <button data-action="out" id="out">
+              <svg viewBox="0 0 20 20"><path d="M3 10h14" /></svg>
+            </button>
+          </div>
+          <button data-action="center" id="center"></button>
+        </div>
+        <div id="comparison" hidden>
+          <img id="after" loading="lazy" src="./repair.webp" alt="" />
+          <img id="before" src="./pothole.jpg" alt="" />
+          <div id="divider"></div>
+          <span id="grip"></span>
+          <div class="labels"><span id="beforeText"></span><span id="afterText"></span></div>
+          <input id="split" type="range" min="0" max="100" value="50" step="1" />
+        </div>
+        <button id="pogo" data-action="pogo">
+          <span class="shadow"></span>
+          <span class="jump">
+            <span class="sprite"></span>
+            <!-- The photographer uses the same 80 x 64 grid as the other poses. -->
+            <svg id="photoPose" viewBox="0 0 80 64" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#6993c4" d="M22 56h13v8H22zm23 0h13v8H45z" />
+              <path fill="#91b5de" d="M18 31h44v5h3v9h-2v9h-3v5H19v-5h-3v-9h-1v-9h3z" />
+              <path fill="#f5e1cd" d="M33 45h14v4h3v3h3v7h-3v2H30v-2h-3v-7h3v-3h3z" />
+              <path id="look" fill="#29292c" d="M27 34h6v6h-6zm20 0h6v6h-6z" />
+              <path id="smile" fill="#29292c" d="M25 40v-4h2v-2h5v2h2v4h-3v-3h-3v3zm21 0v-4h2v-2h5v2h2v4h-3v-3h-3v3z" />
+              <g id="hardHat">
+                <path fill="#ffbf17" d="M17 29v-5h4v-4h4v-4h5v-3h20v3h5v4h4v4h4v5z" />
+                <path fill="#e99b05" d="M36 10h8v16h5v3h17v4H14v-4h17v-3h5z" />
+                <path fill="#ffdc61" d="M30 13h6v2h-6zm-5 3h5v2h-5zm-4 4h4v2h-4z" />
+              </g>
+              <g id="cameraGrip">
+                <g id="cameraBody">
+                  <path fill="#101b32" d="M20 44h2v-2h11v-2h13v2h12v2h2v15h-2v2H22v-2h-2z" />
+                  <path fill="#e44c3a" d="M25 40h6v2h-6z" />
+                  <path fill="#eef6fd" d="M22 44h13v-2h9v2h14v5H22z" />
+                  <path fill="#b8c8dc" d="M22 47h36v2H22zm0 10h36v2H22z" />
+                  <path fill="#324267" d="M23 49h34v8H23z" />
+                  <path fill="#17243e" d="M25 49h4v8h-4zm24-4h7v3h-7z" />
+                  <path fill="#fff9c5" d="M50 45h5v2h-5z" />
+                  <path fill="#f45b37" d="M51 50h3v3h-3z" />
+                  <!-- Stepped lens barrel, chrome ring and cyan glass. -->
+                  <path fill="#142037" d="M35 42h10v2h3v3h2v9h-2v3h-3v2H35v-2h-3v-3h-2v-9h2v-3h3z" />
+                  <path fill="#dbe8fc" d="M36 44h8v2h2v2h2v7h-2v2h-2v2h-8v-2h-2v-2h-2v-7h2v-2h2z" />
+                  <path fill="#111c32" d="M37 46h6v2h3v7h-3v2h-6v-2h-3v-7h3z" />
+                  <path fill="#206594" d="M37 48h6v7h-6z" />
+                  <path fill="#63dafa" d="M37 48h5v2h-3v2h-2zm4 5h2v2h-2z" />
+                  <path fill="white" d="M36 48h3v3h-3z" />
+                  <path id="lensGlint" fill="white" d="M45 40h2v4h4v2h-4v4h-2v-4h-4v-2h4z" />
+                </g>
+                <g id="leftFin">
+                  <path fill="#6089bc" d="M12 47h12v2h2v6h-3v2h-8v-2h-3z" />
+                  <path fill="#91b5de" d="M12 46h5v-2h5v2h2v7H12z" />
+                  <path fill="#b3d1ee" d="M17 44h5v2h-5z" />
+                </g>
+                <g id="rightFin">
+                  <path fill="#6089bc" d="M68 47H56v2h-2v6h3v2h8v-2h3z" />
+                  <path fill="#91b5de" d="M68 46h-5v-2h-5v2h-2v7h12z" />
+                  <path fill="#b3d1ee" d="M63 44h-5v2h5z" />
+                </g>
+                <g id="bulb">
+                  <path fill="#ffdb69" d="M50 29h5v10h5v4h9v5h-9v4h-5v10h-5V52h-5v-4h-9v-5h9v-4h5z" />
+                  <path
+                    fill="#fff"
+                    d="M51 26h3v14h4v4h14v3H58v4h-4v14h-3V51h-4v-4H33v-3h14v-4h4zM38 31h4v4h-4zm24 24h4v4h-4zm2-22h4v4h-4zM39 55h4v4h-4z"
+                  />
+                </g>
+              </g>
+            </svg>
+          </span>
+          <span id="bubble" hidden></span>
+        </button>
+        <div id="flash"></div>
+
+        <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          >© OpenStreetMap contributors</a
+        >
+      </section>
+      <header>
+        <div class="heading">
+          <h1>SIAGA</h1>
+          <span class="award"
+            ><svg
+              width="38"
+              height="25"
+              viewBox="0 0 50 25"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M48 3C32 1 17 6 3 22m1-9-1.5 9.6L11 22" /></svg
+            ><span id="award"></span
+          ></span>
+        </div>
+        <nav>
+          <button data-action="info" id="info"></button>
+          <div class="language">
+            <button data-action="id" lang="id">ID</button><button data-action="en" lang="en">EN</button>
+          </div>
+          <button id="leave" data-action="leave"></button>
+        </nav>
+      </header>
+
+      <aside id="phone">
+        <div class="screen">
+          <div class="system" aria-hidden="true">
+            <span>09:41</span><i></i>
+            <svg width="59" height="12" viewBox="0 0 59 12" fill="currentColor">
+              <path
+                d="M0 7h3v4H0zm4-2h3v6H4zm4-2h3v8H8zm4-2h3v10h-3zm8 3q7-6 14 0l-1.6 1.6q-5.4-4.7-10.8 0zm3 3q4-4 8 0l-1.4 1.4q-2.6-2.5-5.2 0zm2.4 2.5q1.6-1.7 3.2 0l-1.6 1.7z"
+              />
+              <rect x="38" y="2" width="18" height="9" rx="2.5" fill="none" stroke="currentColor" />
+              <rect x="39.5" y="3.5" width="14" height="6" rx="1" />
+              <path d="M57 5h1v3h-1z" />
+            </svg>
+          </div>
+          <section id="card" tabindex="-1"></section>
+          <div class="chin"></div>
+        </div>
+      </aside>
+      <footer class="track">
+        <ol id="steps"></ol>
+        <button data-action="reset" id="reset"></button>
+      </footer>
+    </main>
+    <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+    <p id="pinHelp" class="sr"></p>
+    <p id="announce" role="status" class="sr"></p>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>
+<!-- SIAGA demo project. Simulated map positions and repair.
+Road imagery based on "A pothole in Dilova Street in Kyiv.jpg" (Роман Рябенко, CC0, Wikimedia Commons). Repair simulated with ImageGen for this demo.
+Map data © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Phosphor icons
+MIT License
+
+Copyright (c) 2020 Dustin Do
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
