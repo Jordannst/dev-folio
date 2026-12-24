@@ -98,11 +98,12 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  align-items: flex-end;
+  align-items: flex-start;
+  justify-content: flex-end; /* Top right: the demos set their captions in the bottom-left corner. */
   padding: clamp(10px, 2vw, 20px);
 }
 
-.video :is(video, .play):focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.video .play:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 .play:hover circle { fill: #00121cf0; }
 
 .facts, .facts dl, .sources {
