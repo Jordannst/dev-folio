@@ -274,10 +274,10 @@ export const portfolio = {
         "TailwindCSS 4",
         "Supabase"
       ],
-      "image": "/images/klk-showcase-first-frame.jpg",
+      "image": "/images/klk-demo-first-frame.jpg",
       "imageWidth": 1920,
       "imageHeight": 1080,
-      "previewVideo": "/videos/klk-showcase-720p60.mp4",
+      "previewVideo": "/videos/klk-demo-720p60.mp4",
       "links": [
         {
           "label": "Live",
