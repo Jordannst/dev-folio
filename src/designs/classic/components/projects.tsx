@@ -16,11 +16,48 @@ const filters: { id: ProjectFilter; label: string }[] = [
   { id: "business", label: "Business" },
 ];
 
+let warmed = false;
+
+// Chrome builds the GPU shaders of the thumbnail morph on their first use: one blur kernel per range of radius
+// as the blur ramps to 3px, and the plus-lighter cross-fade of the two snapshots. That froze 3 to 4 frames of
+// the first transition into a case study. Draw the same effects once while the page is idle, on layers whose
+// gradient is fully transparent: the GPU still runs every shader, and no pixel changes.
+async function warmMorph() {
+  const drawn = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const box = document.createElement("div");
+  const pair = box.appendChild(document.createElement("div"));
+  box.ariaHidden = "true";
+  box.style.cssText = "position:fixed;left:0;top:0;opacity:.002;pointer-events:none";
+  pair.style.cssText = "position:relative;isolation:isolate";
+  for (const opacity of [.6, .4]) {
+    pair.appendChild(document.createElement("div")).style.cssText =
+      `position:absolute;inset:0;mix-blend-mode:plus-lighter;will-change:opacity;opacity:${opacity};background:linear-gradient(135deg,#3450,#a860)`;
+  }
+  document.body.append(box);
+  // One radius per kernel. The box grows as the morph does, and each step waits until it has been drawn:
+  // an animation would skip steps while a shader compiles.
+  for (const [step, blur] of [.2, .5, .9, 2, 3].entries()) {
+    pair.style.width = `${300 + step * 132}px`;
+    pair.style.height = `${169 + step * 74}px`;
+    pair.style.filter = `blur(${blur}px)`;
+    await drawn();
+  }
+  box.remove();
+}
+
 export function Projects({ projects, archive = false }: { projects: Project[]; archive?: boolean }) {
   const [active, setActive] = useState<ProjectFilter>("all");
   const [focused, setFocused] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const visible = filterProjects(active, projects);
+
+  useEffect(() => {
+    // Without view transitions there is no morph, and reduced motion plays none. Safari has no idle callback.
+    if (warmed || !document.startViewTransition || typeof requestIdleCallback !== "function"
+      || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    warmed = true;
+    requestIdleCallback(() => void warmMorph());
+  }, []);
 
   return <>
     <div className={styles.header}>
