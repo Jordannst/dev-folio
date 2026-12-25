@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { preload as fetchAhead } from "react-dom";
 import { attach, createFeed, pump } from "./video-feed";
 import styles from "./projects.module.css";
 
@@ -78,6 +79,13 @@ export function ProjectPreview({ src, poster, title, href, sizes, active, preloa
     element.play().catch(() => {});
     return () => element.pause();
   }, [shouldPlay, src]);
+
+  // The case study opens on this frame, unoptimized, as its video poster. Fetch it once the pointer shows
+  // intent, behind the first chunks of the preview, so the box is not empty as the thumbnail morphs into it.
+  useEffect(() => {
+    const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
+    if (active && (playing || !shouldPlay) && !connection?.saveData) fetchAhead(poster, { as: "image" });
+  }, [active, playing, shouldPlay, poster]);
 
   const image = <Image src={poster} alt={`${title} application preview`} width={1920} height={1080} preload={preload} sizes={sizes} />;
   return <div ref={frame} className={styles.frame} data-playing={playing && shouldPlay}>
