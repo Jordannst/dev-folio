@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { attach, createFeed, pump } from "./video-feed";
 import styles from "./case-study.module.css";
 
-export function CaseVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
+export function CaseVideo({ src, poster, blur, title }: { src: string; poster?: string; blur?: string; title: string }) {
   const player = useRef<HTMLVideoElement>(null);
   // Two chunks, about two seconds of video, so playback has a reserve when it starts.
   const feed = useRef(createFeed(256 * 1024));
@@ -21,6 +21,22 @@ export function CaseVideo({ src, poster, title }: { src: string; poster?: string
     // Blocked, such as by iOS Low Power Mode: the button still offers Play, and nothing downloads until then.
     video.play().catch(() => { feed.current.active = false; });
   }
+
+  // A poster that arrives after the box is on screen fades in over the blurred copy. Only after a click from
+  // another page: on a first load the unfinished poster keeps the document from "complete", and the browser
+  // paints it as it downloads, before this code runs.
+  useLayoutEffect(() => {
+    const video = player.current!;
+    if (!poster || document.readyState !== "complete") return;
+    const image = new Image();
+    image.src = poster;
+    if (image.complete) return;
+    const reveal = () => { video.style.opacity = ""; };
+    video.style.opacity = "0";
+    image.decode().then(reveal, reveal);
+    // The first frame can beat a slow or missing poster.
+    video.addEventListener("loadeddata", reveal, { once: true });
+  }, [poster]);
 
   // Not the autoplay attribute: it would ignore reduced motion and Data Saver.
   useEffect(() => {
@@ -39,7 +55,9 @@ export function CaseVideo({ src, poster, title }: { src: string; poster?: string
     else video.pause();
   }
 
-  return <div className={styles.video}>
+  // The poster is a file of its own. Until it arrives the box shows this small blurred copy, sent with the
+  // page, in place of an empty frame.
+  return <div className={styles.video} style={blur ? { backgroundImage: `url("${blur}")` } : undefined}>
     {/* No src here: play() attaches the chunked feed, which starts without reading the whole file. */}
     <video ref={player} muted loop playsInline preload="none" poster={poster}
       aria-label={`${title} video overview`} onPlay={() => setPlaying(true)}

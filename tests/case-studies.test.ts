@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 import { caseSlugs, portfolio } from "../src/data/portfolio.ts";
 import { getCaseStudy } from "../src/designs/classic/case-studies.ts";
+import { posterBlur } from "../src/designs/classic/poster-blur.ts";
 
 test("Classic studies follow the public project order and reuse each project's media and links", () => {
   assert.deepEqual(caseSlugs, [...portfolio.projects.map(project => project.slug), "simpeg"]);
@@ -18,6 +19,12 @@ test("Classic studies follow the public project order and reuse each project's m
       assert.ok(src && existsSync(new URL(`../public${src}`, import.meta.url)), `Missing showcase asset for ${project.slug}`);
     }
   }
+});
+
+test("Each video poster has a small blurred copy for the box to show while the poster loads", () => {
+  const posters = portfolio.projects.filter(project => project.previewVideo).map(project => project.image);
+  assert.deepEqual(Object.keys(posterBlur), posters);
+  for (const blur of Object.values(posterBlur)) assert.match(blur, /^data:image\/webp;base64,[A-Za-z0-9+/=]{100,600}$/);
 });
 
 test("SIAGA names the team listed in the official ProxoCoris results", () => {
