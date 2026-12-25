@@ -16,7 +16,7 @@ export const socialPreview = {
 const title = `${socialPreview.siteName} | Full Stack Developer & AI`;
 const description = "Jordan Sutarto (Jordannst), a full stack developer in Indonesia building web applications with Next.js, Laravel, and practical AI integrations.";
 
-// Shared by every design's root layout, so switching designs never changes titles, previews, or canonical URLs.
+// Site-wide defaults for the root layout: titles, previews, and canonical URLs.
 export const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: title, template: `%s | ${socialPreview.siteName}` },

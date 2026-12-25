@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../../app/(classic)";
+@source "../../app";
 @theme inline { --font-sans: var(--font-inter); --font-serif: var(--font-instrument-serif); }
 :root { --background:#fcfcfc; --foreground:#0a0a0a; --muted:#606060; --border:#e5e5e5; --grid:#969696; --grid-dot:radial-gradient(circle,var(--grid) .65px,transparent .8px); --surface:#fafafa; --blue:#8da7ff; color-scheme:light; }
 :root[data-theme=dark] { --background:#0a0a0a; --foreground:#fafafa; --muted:#b8b8b8; --border:#ffffff1a; --grid:#ffffff59; --surface:#141414; color-scheme:dark; }
