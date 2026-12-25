@@ -282,6 +282,9 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 .back-top-note { position: absolute; top: 100%; left: 8px; display: flex; gap: 8px; white-space: nowrap; font: 500 22px/1.15 var(--font-note), cursive; color: light-dark(#2362c6, #a2dff9); rotate: -3deg; }
 /* The shared arrow points down; flipped, it points up at the button. */
 .back-top-note svg { scale: 1 -1; margin-top: -6px; }
+/* One backdrop layer: stacked blurs re-rendered on every scroll and video frame and made previews drop frames. */
+.bottom-blur { height:80px; position:fixed; bottom:0; left:0; right:0; z-index:20; pointer-events:none; backdrop-filter:blur(10px); mask-image:linear-gradient(transparent,#000 25%); }
+body:has(:focus-visible) .bottom-blur { opacity:0; }
 .scroll-progress { position:fixed; bottom:0; height:2px; left:0; width:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#a6c9a9,#8da7ff); z-index:22; pointer-events:none; }
 .theme-transition::view-transition-group(root) { animation-timing-function:cubic-bezier(.19,1,.22,1); }
 .theme-transition::view-transition-old(root) { animation:none; z-index:-1; }
@@ -373,7 +376,8 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
   .experience-evidence > span, .experience-links a { min-height: 36px; }
   .projects-section { margin-top: 12px; }
   .skills-section, .github-section { margin-top: 40px; }
-  .footer { padding-top: 48px; margin-top: 16px; }
+  /* The bottom padding keeps the back-to-top note clear of the bottom blur. */
+  .footer { padding-block: 48px 28px; margin-top: 16px; }
   .archive-shell { --stage-height: 40px; }
   .command-dialog { top: 15vh; }
 }

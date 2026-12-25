@@ -86,7 +86,7 @@ html:has(.dialog[open]) {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
-html:has(.dialog[open]) :global(.scroll-progress) {
+html:has(.dialog[open]) :global(:is(.scroll-progress, .bottom-blur)) {
   visibility: hidden;
 }
 

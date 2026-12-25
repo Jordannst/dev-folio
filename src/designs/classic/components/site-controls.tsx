@@ -82,7 +82,7 @@ export function SiteControls() {
       document.removeEventListener("portfolio:scroll-top", backToTop);
     };
   }, [pathname, router]);
-  return <div className="scroll-progress" ref={progress} aria-hidden="true" />;
+  return <><div className="bottom-blur" aria-hidden="true" /><div className="scroll-progress" ref={progress} aria-hidden="true" /></>;
 }
 
 export function BackToTop() {
