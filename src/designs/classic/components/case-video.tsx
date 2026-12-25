@@ -1,30 +1,50 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { attach, createFeed, pump } from "./video-feed";
 import styles from "./case-study.module.css";
 
 export function CaseVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
   const player = useRef<HTMLVideoElement>(null);
+  // Two chunks, about two seconds of video, so playback has a reserve when it starts.
+  const feed = useRef(createFeed(256 * 1024));
   const [playing, setPlaying] = useState(false);
+  // Chunk URLs of its own: the card this page opened from may still be reading the same chunk from the
+  // cache, and Chrome refuses that overlap (see video-feed.ts).
+  const chunks = `${src}?case`;
+
+  function play() {
+    const video = player.current!;
+    feed.current.active = true;
+    if (!video.src) attach(video, chunks, feed.current);
+    else void pump(video, chunks, feed.current);
+    // Blocked, such as by iOS Low Power Mode: the button still offers Play, and nothing downloads until then.
+    video.play().catch(() => { feed.current.active = false; });
+  }
 
   // Not the autoplay attribute: it would ignore reduced motion and Data Saver.
   useEffect(() => {
+    const current = feed.current;
+    current.closed = false;
     const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData) return;
-    player.current!.play().catch(() => { /* Blocked, such as by iOS Low Power Mode: the button still offers Play. */ });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !connection?.saveData) play();
+    return () => { current.closed = true; current.active = false; };
   }, []);
 
   function toggle(event: MouseEvent<HTMLAnchorElement>) {
     const video = player.current;
     if (!video || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (video.paused) video.play().catch(() => { /* The button still offers Play for a retry. */ });
+    if (video.paused) play();
     else video.pause();
   }
 
   return <div className={styles.video}>
-    <video ref={player} muted loop playsInline preload="none" poster={poster} src={src}
-      aria-label={`${title} video overview`} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+    {/* No src here: play() attaches the chunked feed, which starts without reading the whole file. */}
+    <video ref={player} muted loop playsInline preload="none" poster={poster}
+      aria-label={`${title} video overview`} onPlay={() => setPlaying(true)}
+      onPause={() => { feed.current.active = false; setPlaying(false); }}
+      onTimeUpdate={event => { if (feed.current.active) void pump(event.currentTarget, chunks, feed.current); }} />
     {/* A direct media link also works before hydration or without JavaScript. */}
     <a className={styles.play} href={src} role="button" aria-label={`${playing ? "Pause" : "Play"} ${title} video`}
       onClick={toggle} onKeyDown={event => {
