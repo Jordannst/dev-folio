@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Not found" };
 
-// Shown for unmatched URLs across every design, so it carries its own theme and minimal styles.
+// Shown for unmatched URLs. It bypasses the root layout, so it carries its own theme and minimal styles.
 export default function GlobalNotFound() {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
