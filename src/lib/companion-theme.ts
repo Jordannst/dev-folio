@@ -24,6 +24,6 @@ export const glassesAnchors: readonly (readonly [number, number, number, number]
   [25, 31, 1, 0], [22, 28, 1, 0], [24, 28, 1, 0], [22, 28, 1, 0], [24, 28, 1, 0], [25, 30, 1, 0], [25, 31, 1, 0],
   [37, 31, .75, 0], [41, 33, .75, 15], [41, 40, .75, 20], [37, 31, .75, 0],
   [24, 29, 1, 0], [24, 29, 1, 0], [24, 37, 1, 0], [24, 32, 1, 0],
-  // Riding the wind: glasses fly beside him, sit back on his face, then slip askew.
-  [26, -6, 1, -12], [24, 28, 1, 0], [25, 30, 1, -12],
+  // Riding the wind: glasses stay on his face, then slip askew on landing.
+  [24.5, 24, 1, 0], [24, 28, 1, 0], [25, 30, 1, -12],
 ];
