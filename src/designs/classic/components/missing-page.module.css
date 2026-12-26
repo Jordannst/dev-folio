@@ -1,0 +1,51 @@
+.shell:global(.site-shell) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--stage-height));
+}
+
+.lead { max-width: 44ch; margin-top: -12px; color: var(--muted); }
+
+.scene { position: relative; margin-top: auto; padding-top: 24px; }
+/* On short screens the digits shrink, so the ways back stay in view above the bottom blur. */
+.scene > svg { display: block; width: 100%; max-height: max(150px, 100svh - 430px); overflow: visible; }
+
+.floor {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.scene[data-live=true] + :global(.cross-line)::before { display: none; }
+
+.digit { fill: var(--foreground); outline-offset: 2px; }
+.digit[role=button] { cursor: pointer; }
+.page { cursor: pointer; }
+
+.sprite { image-rendering: pixelated; }
+:global(:root[data-theme=dark]) .glasses { display: none; }
+
+.note {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  white-space: nowrap;
+  font: 500 22px/1.15 var(--font-note), cursive;
+  color: light-dark(#2362c6, #a2dff9);
+  rotate: -3deg;
+}
+/* The shared arrow points down; flipped, it points up at the digits. */
+.note svg { width: 50px; scale: 1 -1; margin-top: -6px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 28px; }
+.actions a { min-height: 44px; padding-inline: 16px; border-radius: 7px; font-size: 14px; font-weight: 500; }
+.actions a::after { inset: 0; }
+
+@media (width < 640px) {
+  .scene > svg { width: 100vw; margin-left: -5vw; }
+  .actions { margin-bottom: auto; padding-top: 64px; }
+}
