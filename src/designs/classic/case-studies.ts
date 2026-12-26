@@ -19,6 +19,14 @@ const stories: Record<CaseSlug, Story> = {
     problem: "A reader might know the exact term to look for, or only have a question in mind. A keyword search alone can miss passages that use different wording.",
     contributions: [["I combined ", "vector and full-text search", " to retrieve passages for the chatbot. I also worked on CSV and Excel analysis so readers can explore the numbers in a chart."]],
   },
+  "sorea-umkm-agent": {
+    overview: "An AI agent that lets a small food and beverage business take orders, record finances and publish Instagram posts from chat.",
+    problem: "Orders come in through chat, expenses get noted somewhere else, and promotion waits until someone has time. A small shop has to keep up with all three by hand.",
+    contributions: [
+      ["I led a team of five in our Artificial Intelligence course and built the ", "OpenClaw agent", ". It turns chat messages into orders with demo QRIS payments, finance records and Instagram posts with AI-generated images."],
+      ["I also built the ", "dashboard", " where the owner follows orders, income and expenses. When the agent records an expense, the totals update without a refresh."],
+    ],
+  },
   "kassentix-pos": {
     overview: "A point-of-sale system for Indonesian small businesses that manage multiple stores.",
     problem: "A shop owner needs to know what each store has in stock as sales happen, even when they’re away from the register.",

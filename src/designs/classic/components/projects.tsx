@@ -139,9 +139,10 @@ function ProjectCard({ project, archive, preload }: { project: Project; archive:
         <Link href={href} className={styles.read} transitionTypes={["nav-forward"]} aria-label={`Read case study: ${project.title}`}>
           Read case study <Icon name="arrow" />
         </Link>
-        {project.links.map(link => {
-          const github = link.label === "GitHub";
-          const label = github && featured ? "Team repos" : link.label;
+        {/* One link keeps the actions on a single row; the case study lists every repository. */}
+        {project.links.slice(0, 1).map(link => {
+          const github = link.url.startsWith("https://github.com/");
+          const label = !github ? link.label : featured ? "Team repos" : "GitHub";
           return <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
             aria-label={`${label}: ${project.title} (opens in new tab)`}>
             {github && <Icon name="github" />}{label} <Icon name="arrow" />

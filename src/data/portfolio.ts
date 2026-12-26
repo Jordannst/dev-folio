@@ -232,6 +232,39 @@ export const portfolio = {
       ]
     },
     {
+      "slug": "sorea-umkm-agent",
+      "title": "SOREA UMKM Agent",
+      "year": "2026",
+      "role": "Team Lead & Full Stack Developer",
+      "description": "An AI agent that takes orders, records finances, and publishes Instagram posts from chat, with a dashboard for a small food and beverage business.",
+      "tags": [
+        "OpenClaw",
+        "MCP",
+        "Next.js 16",
+        "TypeScript",
+        "Supabase",
+        "Instagram Graph API"
+      ],
+      "image": "/images/sorea-demo-first-frame.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 720,
+      "previewVideo": "/videos/sorea-demo-720p60.mp4",
+      "links": [
+        {
+          "label": "Agent",
+          "url": "https://github.com/Jordannst/sorea-umkm-agent"
+        },
+        {
+          "label": "Dashboard",
+          "url": "https://github.com/Jordannst/umkm-finance-dashboard"
+        }
+      ],
+      "categories": [
+        "ai",
+        "business"
+      ]
+    },
+    {
       "slug": "kassentix-pos",
       "title": "Kassentix POS",
       "year": "2025",
@@ -291,7 +324,7 @@ export const portfolio = {
   ]
 };
 
-export const caseSlugs = ["siaga", "contextual-rag-chat", "kassentix-pos", "klk-invoice-system", "simpeg"] as const;
+export const caseSlugs = ["siaga", "contextual-rag-chat", "sorea-umkm-agent", "kassentix-pos", "klk-invoice-system", "simpeg"] as const;
 
 export type Project = (typeof portfolio.projects)[number] & { previewVideo?: string };
 export type Experience = (typeof portfolio.experience)[number];
