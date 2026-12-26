@@ -15,11 +15,18 @@ const digits = [
   { name: "last 4", x: 522, hide: 29, stand: -48 },
 ];
 const size = 1.4;
-const pose = { rest: 0, walk: 6, wave: 14, look: 21, lean: 22, puzzled: 25, crouch: 27, pleased: 28, reach: 30, dizzy: 31 };
+// The detective poses hang below the shared atlas as a fifth row, so they count on from 32.
+const pose = { rest: 0, wave: 14, crouch: 27, pleased: 28, dizzy: 31, walk: 32, inspect: 36, reach: 37, charge: 38, shrug: 39 };
+const anchors = [
+  ...glassesAnchors,
+  [37, 32, .75, 0], [37, 31, .75, 0], [37, 32, .75, 0], [37, 31, .75, 0],
+  [0, 0, 0, 0], // No sunglasses while he looks through the lens.
+  [24, 29, 1, 0], [42.5, 32.5, .75, 12], [28, 30, 1, 0],
+];
 
-const cell = (frame: number) => ({ x: -80 * (frame % 8), y: -64 * Math.floor(frame / 8) });
+const cell = (frame: number) => `translate(${-80 * (frame % 8)} ${-64 * Math.floor(frame / 8)})`;
 const glasses = (frame: number) => {
-  const [x, y, scale, angle] = glassesAnchors[frame];
+  const [x, y, scale, angle] = anchors[frame];
   return `translate(${x} ${y}) rotate(${angle}) scale(${scale} 1)`;
 };
 const place = (x: number, y: number, side = 1, turn = 0) => `translate(${x} ${y}) rotate(${turn}) scale(${side * size} ${size})`;
@@ -50,7 +57,7 @@ export function MissingPage() {
     const part = (name: string) => svg.querySelector<SVGGraphicsElement>(`[data-part="${name}"]`)!;
     const floor = part("floor"), paper = part("page"), legs = part("legs"), pet = part("pogo"), sprite = part("sprite"), shades = part("glasses");
     const blocks = digits.map((_, index) => part(`digit-${index}`));
-    const pogo = { x: digits[0].x + digits[0].stand, y: 0, speed: 0, side: 1, frame: pose.lean };
+    const pogo = { x: digits[0].x + digits[0].stand, y: 0, speed: 0, side: 1, frame: pose.inspect };
     const page = { at: 0, x: digits[0].x + digits[0].hide + 17, y: 0, speed: 0, side: -1 };
     const tilts = digits.map(() => ({ angle: 0, speed: 0 }));
     let ripples: { x: number; age: number; height: number }[] = [];
@@ -90,13 +97,15 @@ export function MissingPage() {
       pogo.frame = frame;
       return until(dt => (seconds -= dt) <= 0);
     };
-    const walk = (x: number, pace = 125) => {
+    const walk = (x: number, charging = false) => {
+      const pace = charging ? 270 : 125;
       const side = pogo.side = x < pogo.x ? -1 : 1;
       let gone = 0;
       return until(dt => {
         gone += pace * dt;
         pogo.x += side * pace * dt;
-        pogo.frame = pose.walk + Math.floor(gone / 14) % 8;
+        pogo.frame = charging ? pose.charge : pose.walk + Math.floor(gone / 18) % 4;
+        if (charging && !pogo.y) pogo.speed = 95;
         if ((x - pogo.x) * side > 0) return false;
         pogo.x = x;
         return true;
@@ -107,8 +116,7 @@ export function MissingPage() {
         const index = page.at, { x, stand } = digits[index];
         if (pogo.x !== x + stand) await walk(x + stand);
         pogo.side = 1;
-        await hold(pose.look, .3);
-        await hold(pose.lean, .7);
+        await hold(pose.inspect, 1.1);
         if (index !== 1) {
           await hold(pose.crouch, .2);
           pogo.frame = pose.reach; pogo.speed = 235;
@@ -117,8 +125,8 @@ export function MissingPage() {
           await until(() => !pogo.y);
           await hold(pose.crouch, .22);
         } else {
-          await walk(x + stand - 44);
-          await walk(x + stand + 8, 280);
+          await walk(x + stand - 74);
+          await walk(x + stand + 8, true);
           bump(index);
           await hold(pose.pleased, .3);
           await until(() => tilts[1].angle < 0);
@@ -128,7 +136,7 @@ export function MissingPage() {
           await until(dt => (pogo.x = Math.max(back, pogo.x - 150 * dt)) === back);
           await hold(pose.dizzy, 1);
         }
-        await hold(pose.puzzled, .8);
+        await hold(pose.shrug, .9);
         await hold(pose.rest, .35);
       }
     };
@@ -172,8 +180,7 @@ export function MissingPage() {
       paper.setAttribute("transform", `translate(${page.x} ${-page.y - rise(page.x)}) rotate(${running ? page.side * 9 : 0}) scale(${page.side * 3.5} 3.5)`);
       legs.setAttribute("d", running && Math.sin(time * 34) > 0 ? "M-3-2h2v1h-1v1h-1zM2-2h1v1h-1z" : "M-2-2h1v1h-1zM1-2h2v1h-1v1h-1z");
       const frame = greeting > 0 ? pose.wave + Math.min(6, Math.floor((1.7 - greeting) / .24)) : pogo.frame;
-      const { x, y } = cell(frame);
-      sprite.setAttribute("x", String(x)); sprite.setAttribute("y", String(y));
+      sprite.setAttribute("transform", cell(frame));
       shades.setAttribute("transform", glasses(frame));
       pet.setAttribute("transform", place(pogo.x, -pogo.y - rise(pogo.x), greeting > 0 ? 1 : pogo.side, frame === pose.dizzy ? Math.sin(time * 9) * 5 : 0));
       raf = requestAnimationFrame(tick);
@@ -219,8 +226,11 @@ export function MissingPage() {
       </g>)}
       <g data-part="pogo" transform={place(digits[0].x + digits[0].stand, 0)}>
         <svg x="-40" y="-64" width="80" height="64" viewBox="0 0 80 64">
-          <image data-part="sprite" className={styles.sprite} href="/images/pogo.webp" width="640" height="256" {...cell(pose.lean)} />
-          <g data-part="glasses" className={styles.glasses} transform={glasses(pose.lean)}>
+          <g data-part="sprite" className={styles.sprite} transform={cell(pose.inspect)}>
+            <image href="/images/pogo.webp" width="640" height="256" />
+            <image href="/images/pogo-detective.webp" y="256" width="640" height="64" />
+          </g>
+          <g data-part="glasses" className={styles.glasses} transform={glasses(pose.inspect)}>
             <path fill="#20272c" d="M0 0h12v3h7V0h12v8H19V6h-7v2H0z" />
             <path fill="#899499" d="M2 2h2v2H2zM21 2h2v2h-2z" />
           </g>
