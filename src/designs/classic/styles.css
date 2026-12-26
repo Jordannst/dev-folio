@@ -285,6 +285,9 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 /* One backdrop layer: stacked blurs re-rendered on every scroll and video frame and made previews drop frames. */
 .bottom-blur { height:80px; position:fixed; bottom:0; left:0; right:0; z-index:20; pointer-events:none; backdrop-filter:blur(10px); mask-image:linear-gradient(transparent,#000 25%); }
 body:has(:focus-visible) .bottom-blur { opacity:0; }
+/* During a page slide the page snapshots are drawn above this band, so it blurs only the empty background,
+   yet Chrome recomputes it on every frame of the transition. */
+:root:active-view-transition-type(nav-forward, nav-back) .bottom-blur { backdrop-filter:none; }
 .scroll-progress { position:fixed; bottom:0; height:2px; left:0; width:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#a6c9a9,#8da7ff); z-index:22; pointer-events:none; }
 .theme-transition::view-transition-group(root) { animation-timing-function:cubic-bezier(.19,1,.22,1); }
 .theme-transition::view-transition-old(root) { animation:none; z-index:-1; }
@@ -295,9 +298,11 @@ body:has(:focus-visible) .bottom-blur { opacity:0; }
 ::view-transition-image-pair(.morph) { animation-name:via-blur; }
 @keyframes via-blur { 30% { filter:blur(3px); } }
 /* Directional page slide for typed links: nav-forward (project links), nav-back (back links).
-   Old and new pages overlap (no enter delay) so the destination shows up immediately instead of after the exit fade. */
+   Old and new pages overlap (no enter delay) so the destination shows up immediately instead of after the exit fade.
+   The fade has no blur: blurring two page-size snapshots while the thumbnail morphs made Chrome drop frames
+   on a 144 Hz display. */
 :root { --vt-exit:150ms; --vt-enter:210ms; --vt-move:300ms; }
-@keyframes vt-fade { from { filter:blur(3px); opacity:0; } to { filter:blur(0); opacity:1; } }
+@keyframes vt-fade { from { opacity:0; } to { opacity:1; } }
 @keyframes vt-slide { from { translate:var(--slide-offset); } to { translate:0; } }
 ::view-transition-old(.nav-forward) { --slide-offset:-60px; animation:var(--vt-exit) ease-in both vt-fade reverse, var(--vt-move) ease-in-out both vt-slide reverse; }
 ::view-transition-new(.nav-forward) { --slide-offset:60px; animation:var(--vt-enter) ease-out both vt-fade, var(--vt-move) ease-out both vt-slide; }
