@@ -1,0 +1,9 @@
+// A small blurred copy of each case study video poster: 48 px wide, WebP. The page sends it along, and the
+// video box shows it until the poster arrives. Each one is made from its poster: when a poster changes or a
+// project gains a video, make its copy again.
+export const posterBlur: Record<string, string> = {
+  "/images/siaga-showcase-first-frame.jpg": "data:image/webp;base64,UklGRugAAABXRUJQVlA4INwAAAAwBwCdASowABsAPm0wkkakIyGhKrgMAIANiWMAsR88fCBLR+YcrovY1SYygOsfYTZirIxxLYVp1/dsAtT2fswTBgAA/v1TiRfHkw+uBFkxO9xNaxCyuhocUeRy1d0fdcUs5PNqB2fRsFTBbC1DY4lOu09tFmjaX80CTm4PLMCNcBroa66X8ji7x/xvcii7flCjAUTgmuc8reUWq8XGxU7NvgdoewUDESTEXW2SZAjU+4HXUp55ilw3gGlnIb1mWIaoLX4nU297ytzkS3OeB8f84jf1Rd3/yrcfAAAA",
+  "/images/contextual-rag-demo-first-frame.jpg": "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAABQBwCdASowABsAPm0ukUWkIqGYCq6oQAbEtQBWHKCq7x4GBvgA1Sq96H+mvRN/KQDH2gIdCos13aHoZD+d24CO8TRgAP75u8pwN1fiTG6sXu6ItsDh/UYaZSPah8+U7uEbSze/+/lFMbs6FVUTAeVWfjxMeikmMnQbwJp3BWxaB1+gelVtgx7AWx2Gi44kw/n+e90lLtf8Gus2BaaUVyxm/Aollp+Dnp3HdMNYpXtxsu8ZO+U25fI/75piQ7aQs/ggm/wy4MPiUdoaEQOnuV0QfaY+LyAD6tJI9HnmrQj1+jIFoTyUDt01zzMTttQoAAA=",
+  "/images/kassentix-demo-first-frame.jpg": "data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAAAwBwCdASowABsAPm0ylkekIqIhJWmYgA2JYgCdMvHJT926CEIw0X/MAye8q6dysCWXVw94RHa1+DkyuPgZUEQzDsgA/v44k76Kyo7k/23wc/QQAPt+psF7X07351JvVDT1ddvmkgJ1vjG5fKDhcR0HLm78M1GfAnUa7IuFZfeyNq5f0fv3w+aikoR9M6rgC+qMQA+1yIQPcjZJJtvUh569ofcOJvVfHfFWkduDdldXfmU+5aCjv110XXMdkf1d3enbS6Fk9z0Ibn3Hb2xNFWcMNVs/HewZn/EnjvF+OrAUR8wQ9JTHMCZPsOUj0ggID6wAAA==",
+  "/images/klk-demo-first-frame.jpg": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAACQBQCdASowABsAPl0ojUWjoqEdXmQAOAXEoAtOgs0WMSAenS97NtvUN9c9WVg+6irF7Dm7AAD++rTQXLTHey6mDg/xvAsWX28/sz/4471ADzda0pOyMeXeva9bafcT9nOPp72Z35PCTI01WS+rrHdHKCpu/6ckP/uXrdXcje5JZWJWC+357DUcj8X3ZgU+htGQ82S4D6SyDg2fk4ujHz1QQ4gIT6bQW/HhCgAA",
+};

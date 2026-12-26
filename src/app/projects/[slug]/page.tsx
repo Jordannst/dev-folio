@@ -12,6 +12,7 @@ import { HanddrawnRole } from "@/designs/classic/components/handdrawn-role";
 import { Icon } from "@/designs/classic/components/icon";
 import { PageTransition } from "@/designs/classic/components/page-transition";
 import { AwardLink } from "@/designs/classic/components/site-frame";
+import { posterBlur } from "@/designs/classic/poster-blur";
 import { socialPreview } from "@/lib/seo";
 import styles from "@/designs/classic/components/case-study.module.css";
 
@@ -85,7 +86,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
           <p className={styles.overview}>{study.overview}</p>
           {study.previewVideo && <ViewTransition name={`project-${study.slug}`} share="morph" default="none">
-            <CaseVideo key={study.slug} src={study.previewVideo} poster={study.image} title={study.title} />
+            <CaseVideo key={study.slug} src={study.previewVideo} poster={study.image} blur={study.image && posterBlur[study.image]} title={study.title} />
           </ViewTransition>}
           <div className={styles.facts}>
             <dl>
