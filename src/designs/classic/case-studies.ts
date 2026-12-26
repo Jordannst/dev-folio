@@ -23,7 +23,7 @@ const stories: Record<CaseSlug, Story> = {
     overview: "An AI agent that lets a small food and beverage business take orders, record finances and publish Instagram posts from chat.",
     problem: "Orders come in through chat, expenses get noted somewhere else, and promotion waits until someone has time. A small shop has to keep up with all three by hand.",
     contributions: [
-      ["I led a team of five in our Artificial Intelligence course and built the ", "OpenClaw agent", ". It turns chat messages into orders with demo QRIS payments, finance records and Instagram posts with AI-generated images."],
+      ["I led a team of five in our Artificial Intelligence course and built the ", "OpenClaw agent", ". It takes orders in chat, sends a Pakasir QRIS code for each one (demo transactions), records finances and publishes Instagram posts with AI-generated images."],
       ["I also built the ", "dashboard", " where the owner follows orders, income and expenses. When the agent records an expense, the totals update without a refresh."],
     ],
   },
