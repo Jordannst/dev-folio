@@ -21,6 +21,8 @@
 
 .digit { fill: var(--foreground); outline-offset: 2px; }
 .digit[role=button] { cursor: pointer; }
+/* Browsers outline a focused SVG shape after a click too, unlike an HTML button. */
+.digit:focus:not(:focus-visible) { outline: none; }
 .page { cursor: pointer; }
 
 .sprite { image-rendering: pixelated; }
