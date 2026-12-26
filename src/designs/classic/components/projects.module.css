@@ -57,6 +57,7 @@
 }
 
 .card[data-project=contextual-rag-chat] { --accent: light-dark(#6550b4, #b8a5ff); }
+.card[data-project=sorea-umkm-agent] { --accent: light-dark(#5b6b14, #c5d784); }
 .card[data-project=kassentix-pos] { --accent: light-dark(#ad520d, #f3b379); }
 .card[data-project=klk-invoice-system] { --accent: light-dark(#087450, #82d8bc); }
 .card[data-project=siaga] { grid-column: 1 / -1; gap: 18px; }
@@ -193,8 +194,9 @@
 
 @media (width >= 1024px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* An odd number of compact cards leaves one unpaired after the full-width feature. */
-  .card[data-project=siaga] ~ .card:nth-child(even):last-child {
+  /* An odd number of compact cards leaves one unpaired, with or without the full-width feature. */
+  .card[data-project=siaga] ~ .card:nth-child(even):last-child,
+  .card:first-child:not([data-project=siaga]) ~ .card:nth-child(odd):last-child {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -5,9 +5,9 @@ import { searchCommands } from "../src/lib/commands.ts";
 import { commands } from "../src/designs/classic/commands.ts";
 
 test("filters include overlapping projects once and preserve source order", () => {
-  assert.deepEqual(filterProjects("all").map(p => p.slug), ["siaga", "contextual-rag-chat", "kassentix-pos", "klk-invoice-system"]);
-  assert.deepEqual(filterProjects("ai").map(p => p.slug), ["siaga", "contextual-rag-chat", "kassentix-pos"]);
-  assert.deepEqual(filterProjects("business").map(p => p.slug), ["kassentix-pos", "klk-invoice-system"]);
+  assert.deepEqual(filterProjects("all").map(p => p.slug), ["siaga", "contextual-rag-chat", "sorea-umkm-agent", "kassentix-pos", "klk-invoice-system"]);
+  assert.deepEqual(filterProjects("ai").map(p => p.slug), ["siaga", "contextual-rag-chat", "sorea-umkm-agent", "kassentix-pos"]);
+  assert.deepEqual(filterProjects("business").map(p => p.slug), ["sorea-umkm-agent", "kassentix-pos", "klk-invoice-system"]);
 });
 
 test("command search normalizes whitespace/case and handles empty or unmatched input", () => {

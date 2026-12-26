@@ -95,7 +95,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <div className={styles.facts}>
             <dl>
               <div><dt>My role</dt><dd>{siaga ? "Full-stack & AI integration" : study.role}</dd></div>
-              <div><dt>Platform</dt><dd>{siaga ? "Mobile" : "Web"}</dd></div>
+              <div><dt>Platform</dt><dd>{siaga ? "Mobile" : study.slug === "sorea-umkm-agent" ? "Chat\u00a0&\u00a0web" : "Web"}</dd></div>
             </dl>
             <div className={styles.sources}>
               {study.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
