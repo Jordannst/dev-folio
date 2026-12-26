@@ -43,7 +43,15 @@ export function CaseVideo({ src, poster, blur, title }: { src: string; poster?: 
     const current = feed.current;
     current.closed = false;
     const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !connection?.saveData) play();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !connection?.saveData) {
+      // A click on a project card slides this page in while the thumbnail morphs into this box. Starting the
+      // video on top of that made Chrome drop frames on a 144 Hz display, so it waits for the transition to
+      // end. The poster fills the box until then.
+      const start = () => { if (!current.closed) play(); };
+      const transition = (document as Document & { activeViewTransition?: ViewTransition | null }).activeViewTransition;
+      if (transition) transition.finished.then(start, start);
+      else start();
+    }
     return () => { current.closed = true; current.active = false; };
   }, []);
 
