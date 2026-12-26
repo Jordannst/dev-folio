@@ -43,6 +43,8 @@
   font-size: 14px;
 }
 
+.trail { display: flex; gap: 24px; white-space: nowrap; }
+
 .companion {
   --stage-height: 72px;
   position: relative;
@@ -176,7 +178,9 @@
   .shell { --gutter: 4vw; width: 100%; background: none; }
   .rule::before, .rule::after { display: none; }
   .bar { min-height: 64px; padding-top: 8px; }
-  .companion { --stage-height: 64px; margin-inline: auto 16px; }
+  .trail { gap: 12px; }
+  .trail a { gap: 6px; }
+  .companion { --stage-height: 64px; flex: none; margin-inline: auto 6px; width: 56px; }
   .intro { padding-top: 22px; }
   .title h1 { font-size: clamp(40px, 12vw, 58px); }
   .note { margin: 0 0 6px; gap: 8px; rotate: -2deg; }

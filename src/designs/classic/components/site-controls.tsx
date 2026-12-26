@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 import { cancelWind, rideWind } from "../wind";
@@ -10,6 +11,25 @@ function scrollOptions(target: number) {
   const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
   const distance = Math.abs(Math.min(max, Math.max(0, target)) - window.scrollY);
   return { duration: Math.min(1.1, 0.4 + distance / 3000), easing: (t: number) => 1 - Math.pow(1 - t, 3) };
+}
+
+// Where a visitor left for a case study. The offset runs from the project's card, because the tabs and accordions
+// above it start over when that page mounts again. A project without a card there keeps the plain scroll position.
+type Spot = { path: string; slug: string; offset: number };
+let origin: Spot | undefined;
+let landing: Spot | undefined;
+
+function cardTop(slug: string) {
+  let top = 0;
+  // Unlike a client rect, offsetTop leaves out the transform of a section that is still being revealed.
+  for (let node = document.querySelector<HTMLElement>(`[data-project="${slug}"]`); node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
+  return top;
+}
+
+// Without a known origin (a direct visit, a reload, the SIAGA demo) Back leads to the project's card on Home.
+export function BackLink({ slug }: { slug: string }) {
+  const spot = origin ?? { path: "/", slug, offset: -96 };
+  return <Link href={spot.path} scroll={false} transitionTypes={["nav-back"]} onNavigate={() => { landing = spot; }}><Icon name="back" /> Back</Link>;
 }
 
 export function SiteControls() {
@@ -33,8 +53,20 @@ export function SiteControls() {
   // Lenis outlives route changes: drop an in-flight smooth scroll before its next frame drags the new page toward the old target.
   useLayoutEffect(() => {
     lenis.current?.stop();
+    if (landing?.path === pathname) window.scrollTo({ top: cardTop(landing.slug) + landing.offset, behavior: "instant" });
+    landing = undefined;
     if (!document.querySelector('[role="dialog"]')) lenis.current?.start();
   }, [pathname]);
+  useEffect(() => {
+    const leave = (event: Event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/projects/"]');
+      if (!link || location.pathname.startsWith("/projects/")) return;
+      const slug = link.pathname.slice("/projects/".length);
+      origin = { path: location.pathname, slug, offset: window.scrollY - cardTop(slug) };
+    };
+    document.addEventListener("click", leave, true);
+    return () => document.removeEventListener("click", leave, true);
+  }, []);
   // A plain #hash link leaves a history entry without router state, and Next ignores Back to such an entry.
   useEffect(() => {
     const adopt = () => { if (!history.state) history.replaceState(null, "", location.href); };
