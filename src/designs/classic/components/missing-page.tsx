@@ -24,9 +24,9 @@ const anchors = [
   [0, 0, 0, 0], // No sunglasses while he looks through the lens.
   [24, 29, 1, 0], [42.5, 32.5, .75, 12], [28, 30, 1, 0],
 ];
-const eyes = { open: "M-2-9h1v2h-1zM2-8h1v2H2z", wide: "M-2-10h1v3h-1zM2-9h1v3H2z", shut: "M-3-8h2v1h-2zM2-7h2v1H2z" };
+const eyes = { open: "M-2-9h1v2h-1zM2-8h1v2H2z", wide: "M-2-10h1v3h-1zM2-9h1v3H2z", shut: "M-3-8h2v1h-2zM2-7h2v1H2z", angry: "M-3-10h1v1h1v2h-1v-2h-1zM3-9h1v1H3v2H2v-2h1z" };
 const stride = ["M-3-2h2v1h-1v1h-1zM2-2h1v1H2z", "M-2-2h1v1h-1zM1-2h2v1H2v1H1z"];
-const notes = ["go on, catch it", "so close!", "one more!", "nice catch!"];
+const notes = ["go on, catch it", "so close!", "one more!", "nice catch!", "hold on tight!", "it got away!"];
 const confetti = ["#8da7ff", "#a6c9a9", "#e9bf62"];
 
 const cell = (frame: number) => `translate(${-80 * (frame % 8)} ${-64 * Math.floor(frame / 8)})`;
@@ -53,8 +53,10 @@ export function MissingPage() {
   const scene = useRef<SVGSVGElement>(null);
   const game = useRef({ bump: (_index: number) => {}, grab: () => {}, nudge: (_index: number) => {}, land: (_index: number) => {} });
   const [live, setLive] = useState(false);
-  // Failed grabs so far. At 3 the page is caught, and the stylesheet crosses out "not" in the heading.
+  // Counts the failed grabs, then 3: caught, 4: fighting back, 5: gone again. The stylesheet crosses out "not" in the heading at 3 and 4.
   const [stage, setStage] = useState(0);
+  // The story loops, so screen readers hear about it only while one of the digits has focus.
+  const [playing, setPlaying] = useState(false);
 
   // The client router changes the address but keeps showing this page, so the command menu has to load its destination in full.
   useEffect(() => {
@@ -85,7 +87,7 @@ export function MissingPage() {
     let dots: number[] = [], unit = 1;
     // The visitor's cursor. The page ducks and shivers when it comes close.
     let hand: Point = { x: -999, y: 0 };
-    let raf = 0, last = 0, time = 0, greeting = 0, tries = 0, lastTry = 0;
+    let raf = 0, last = 0, time = 0, greeting = 0, tries = 0, lastTry = 0, rage = 0;
     let waiting: { step: (dt: number) => boolean; resolve: () => void } | null = null;
 
     const rise = (x: number) => ripples.reduce((sum, { x: from, age, height }) =>
@@ -109,20 +111,26 @@ export function MissingPage() {
     const leap = (to: () => Point, seconds: number, height: number, spin: number, landed?: () => void) => {
       flight = { from: { x: page.x, y: page.y }, to, age: 0, time: seconds, height, spin, landed };
     };
-    const flee = () => {
+    const flee = (extra = 0) => {
       const others = [0, 1, 2].filter(index => index !== page.at), wasHigh = page.high;
       page.at = others[Math.floor(Math.random() * others.length)];
       page.high = Math.random() < .5;
       if (!page.high && !wasHigh && !flight && !page.held) { page.speed = 230; return; }
       const gap = den().x - page.x;
       page.held = false;
-      leap(den, .62 + Math.abs(gap) / 900, 80 + Math.abs(gap) * .15, Math.sign(gap));
+      leap(den, .62 + Math.abs(gap) / 900, 80 + extra + Math.abs(gap) * .15, Math.sign(gap));
     };
     // A shove from below or from the side. Whatever hides there has to go.
     const shove = (index: number) => {
       if (tilts[index].angle > .12) return false;
       tilts[index].speed = 2.5;
       return true;
+    };
+    // Every bump that finds the page counts, the visitor's or Pogo's own. The third one gets it.
+    const startle = () => {
+      if (++tries === 3) return true;
+      flee(); setStage(tries);
+      return false;
     };
 
     // The story reads as a script: each step runs inside tick() until it reports that it is done.
@@ -151,18 +159,18 @@ export function MissingPage() {
         if (pogo.x !== x + stand) await walk(x + stand);
         pogo.side = 1;
         await hold(pose.inspect, 1);
-        const flush = () => { if (shove(index) && page.at === index && settled()) flee(); };
+        const flush = () => shove(index) && page.at === index && settled() && startle();
         if (index !== 1) {
           await hold(pose.crouch, .2);
           pogo.frame = pose.reach; pogo.speed = 235;
           await until(() => pogo.y > 7);
-          flush();
+          if (flush()) return;
           await until(() => !pogo.y);
           await hold(pose.crouch, .22);
         } else {
           await walk(x + stand - 74);
           await walk(x + stand + 8, true);
-          flush();
+          if (flush()) return;
           await hold(pose.pleased, .3);
           await until(() => tilts[1].angle < 0);
           pogo.speed = 120;
@@ -175,7 +183,7 @@ export function MissingPage() {
         await hold(pose.rest, .35);
       }
     };
-    // The third grab throws the page high enough for Pogo to run under it.
+    // The third bump throws the page high enough for Pogo to run under it.
     const celebrate = async () => {
       const spot = pogo.x < 320 ? 219 : 421, away = Math.abs(spot - pogo.x);
       leap(() => ({ x: pogo.x, y: pogo.y + 68 }), Math.max(1.35, away / 270 + .45), 250, spot > page.x ? 2 : -2, () => { page.held = true; });
@@ -187,25 +195,54 @@ export function MissingPage() {
       scraps = Array.from({ length: 42 }, (_, index) => ({
         x: spot, y: 110, across: (Math.random() - .5) * 460, up: 240 + Math.random() * 330, life: 2.6 + Math.random() * 2.4, color: index % confetti.length,
       }));
-      for (let hop = 0; ; hop++) {
-        pogo.frame = pose.cheer; pogo.speed = hop < 3 ? 260 : 170;
-        if (hop < 3) shove(hop);
+      for (const index of digits.keys()) {
+        pogo.frame = pose.cheer; pogo.speed = 260;
+        shove(index);
         await until(() => !pogo.y);
-        ripples.push({ x: spot, age: 0, height: hop < 3 ? 9 : 4 });
-        await hold(pose.cheer, hop < 3 ? .12 : 2.2);
+        ripples.push({ x: spot, age: 0, height: 9 });
+        await hold(pose.cheer, .12);
       }
+      await hold(pose.cheer, 2.4);
     };
-    const play = (script: () => Promise<void>) => { waiting = null; void script(); };
+    // The page wakes up on his head, fights back harder each time, and kicks itself free.
+    const escape = async () => {
+      tries = 4;
+      const spot = pogo.x;
+      await hold(pose.cheer, .55);
+      setStage(4);
+      for (const strength of [.4, .65, 1]) {
+        let left = .35 + strength * .75;
+        rage = strength; pogo.frame = pose.reach;
+        await until(dt => {
+          pogo.x = spot + Math.sin(left * 13) * 20 * strength;
+          if (!pogo.y) { pogo.speed = 130 * strength; ripples.push({ x: pogo.x, age: 0, height: 4 * strength }); }
+          return (left -= dt) <= 0;
+        });
+        if (strength === 1) break;
+        rage = 0;
+        await hold(pose.cheer, .5);
+      }
+      rage = tries = 0;
+      setStage(5);
+      flee(110);
+      pogo.y = pogo.speed = 0;
+      ripples.push({ x: pogo.x, age: 0, height: 16 });
+      await hold(pose.dizzy, 1.3);
+      await hold(pose.shrug, .9);
+      await hold(pose.rest, .35);
+    };
+    const acts = [search, celebrate, escape];
+    const play = async (act: number) => {
+      waiting = null;
+      for (;; act = (act + 1) % acts.length) await acts[act]();
+    };
     // Once the winning throw is in the air, nothing may knock the page off course.
     const won = () => tries >= 3;
     const attempt = () => {
       if (time - lastTry < .4) return;
       lastTry = time;
-      if (page.held) { tries = 0; setStage(0); flee(); play(search); return; }
-      if (won()) return;
-      tries++;
-      if (tries === 3) play(celebrate);
-      else { flee(); setStage(tries); }
+      if (page.held && tries === 3) void play(2);
+      else if (!won() && startle()) void play(1);
     };
     const bump = (index: number) => {
       const found = page.held || page.at === index && settled();
@@ -262,7 +299,9 @@ export function MissingPage() {
           else if (!page.high) ripples.push({ x: page.x, age: 0, height: 5 });
         }
       } else if (page.held) {
-        page.x = pogo.x; page.y = pogo.y + 68; page.side = 1; page.turn = Math.sin(time * 5) * 5;
+        page.x = pogo.x; page.y = pogo.y + 68; page.side = 1;
+        page.turn = rage ? Math.sin(time * 34) * 26 * rage : Math.sin(time * 5) * 5;
+        page.x += Math.sin(time * 27) * 6 * rage; page.y += Math.abs(Math.sin(time * 21)) * 12 * rage;
       } else if (page.high) {
         const { x, y } = den();
         page.x = x; page.y = y; page.turn = tilts[page.at].angle * 57 + Math.sin(time * 2.4) * 4;
@@ -304,14 +343,14 @@ export function MissingPage() {
       const ground = page.high || flight || page.held ? 0 : rise(page.x);
       // Spin around the middle of the sheet rather than its feet.
       paper.setAttribute("transform", `translate(${page.x + shiver} ${-page.y - ground}) rotate(${page.turn} 0 ${flight ? -23 : 0}) scale(${page.side * 3.5 * (1 + .25 * page.squash)} ${3.5 * (1 - .3 * page.squash)})`);
-      face.setAttribute("d", page.held || time % 3.4 < .13 ? eyes.shut : scared ? eyes.wide : eyes.open);
-      legs.setAttribute("d", stride[(running || flight) && Math.sin(time * 34) > 0 ? 0 : 1]);
+      face.setAttribute("d", rage ? eyes.angry : page.held && tries === 3 || time % 3.4 < .13 ? eyes.shut : scared ? eyes.wide : eyes.open);
+      legs.setAttribute("d", stride[(running || flight || rage) && Math.sin(time * 34) > 0 ? 0 : 1]);
       grabber.setAttribute("transform", `translate(${page.x} ${-page.y})`);
 
       const frame = greeting > 0 ? pose.wave + Math.min(6, Math.floor((1.7 - greeting) / .24)) : pogo.frame;
       sprite.setAttribute("transform", cell(frame));
       shades.setAttribute("transform", glasses(frame));
-      pet.setAttribute("transform", place(pogo.x, -pogo.y - rise(pogo.x), greeting > 0 ? 1 : pogo.side, frame === pose.dizzy ? Math.sin(time * 9) * 5 : 0));
+      pet.setAttribute("transform", place(pogo.x, -pogo.y - rise(pogo.x), greeting > 0 ? 1 : pogo.side, frame === pose.dizzy ? Math.sin(time * 9) * 5 : Math.sin(time * 17) * 11 * rage));
       raf = requestAnimationFrame(tick);
     };
 
@@ -326,7 +365,7 @@ export function MissingPage() {
     const sizing = new ResizeObserver(measure);
     sizing.observe(svg);
     measure();
-    play(search);
+    void play(0);
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf); sizing.disconnect();
@@ -345,7 +384,7 @@ export function MissingPage() {
     },
   };
   return <div className={styles.scene} data-live={live} data-stage={stage}>
-    <svg ref={scene} viewBox="0 -290 640 290" role="group" aria-label="Pogo looks for the missing page behind a giant 404.">
+    <svg ref={scene} viewBox="0 -290 640 290" role="group" onFocus={() => setPlaying(true)} onBlur={() => setPlaying(false)} aria-label="Pogo looks for the missing page behind a giant 404.">
       <clipPath id="between-rails"><rect x="-24" y="-1200" width="688" height="1260" /></clipPath>
       <path data-part="floor" className={styles.floor} />
       <g clipPath="url(#between-rails)" className={styles.actor}>
@@ -384,6 +423,6 @@ export function MissingPage() {
       </g>
       {confetti.map((color, index) => <path key={color} data-part={`confetti-${index}`} fill={color} pointerEvents="none" />)}
     </svg>
-    {live && <p className={styles.note} role="status"><NoteArrow /><span key={stage}>{notes[stage]}</span></p>}
+    {live && <p className={styles.note} aria-live={playing ? "polite" : "off"}><NoteArrow /><span key={stage}>{notes[stage]}</span></p>}
   </div>;
 }

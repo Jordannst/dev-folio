@@ -5,24 +5,23 @@
 }
 
 .not { position: relative; display: inline-block; transition: color .5s ease .2s; }
-.not svg { position: absolute; left: -7%; top: 38%; width: 114%; height: 40%; overflow: visible; opacity: 0; pointer-events: none; }
-.not path { fill: none; stroke: #8da7ff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+.not svg { position: absolute; left: -7%; top: 38%; width: 114%; height: 40%; overflow: visible; opacity: 0; pointer-events: none; transition: opacity 0s .3s; }
+.not path { fill: none; stroke: #8da7ff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; transition: stroke-dashoffset .3s ease-in; }
 
 /* Both lines share one cell, so the scene below stays put when they swap. */
 .lead { display: grid; margin-top: -12px; color: var(--muted); }
 .lead span { grid-area: 1 / 1; }
 .lead span + span { visibility: hidden; }
 
-/* The page is caught: "Page not found" loses its "not". */
-.shell:has([data-stage="3"]) {
+/* While the page is caught, "Page not found" loses its "not". It comes back when the page gets away. */
+.shell:has([data-stage="3"], [data-stage="4"]) {
   .not { color: color-mix(in srgb, var(--foreground) 45%, transparent); }
-  .not svg { opacity: 1; }
-  .not path { animation: strike .55s cubic-bezier(.35, 0, .25, 1) forwards; }
-  .not path + path { animation-delay: .4s; }
+  .not svg { opacity: 1; transition-delay: 0s; }
+  .not path { stroke-dashoffset: 0; transition: stroke-dashoffset .55s cubic-bezier(.35, 0, .25, 1); }
+  .not path + path { transition-delay: .4s; }
   .lead span { visibility: hidden; }
   .lead span + span { visibility: visible; }
 }
-@keyframes strike { to { stroke-dashoffset: 0; } }
 
 .scene { position: relative; margin-top: auto; padding-top: 24px; }
 /* On short screens the digits shrink, so the ways back stay in view above the bottom blur. */
