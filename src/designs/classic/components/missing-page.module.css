@@ -1,0 +1,82 @@
+.shell:global(.site-shell) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--stage-height));
+}
+
+.not { position: relative; display: inline-block; transition: color .5s ease .2s; }
+.not svg { position: absolute; left: -7%; top: 38%; width: 114%; height: 40%; overflow: visible; opacity: 0; pointer-events: none; transition: opacity 0s .3s; }
+.not path { fill: none; stroke: #8da7ff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; transition: stroke-dashoffset .3s ease-in; }
+
+/* Both lines share one cell, so the scene below stays put when they swap. */
+.lead { display: grid; margin-top: -12px; color: var(--muted); }
+.lead span { grid-area: 1 / 1; }
+.lead span + span { visibility: hidden; }
+
+/* While the page is caught, "Page not found" loses its "not". It comes back when the page gets away. */
+.shell:has([data-stage="3"], [data-stage="4"]) {
+  .not { color: color-mix(in srgb, var(--foreground) 45%, transparent); }
+  .not svg { opacity: 1; transition-delay: 0s; }
+  .not path { stroke-dashoffset: 0; transition: stroke-dashoffset .55s cubic-bezier(.35, 0, .25, 1); }
+  .not path + path { transition-delay: .4s; }
+  .lead span { visibility: hidden; }
+  .lead span + span { visibility: visible; }
+}
+
+.scene { position: relative; margin-top: auto; padding-top: 24px; }
+/* On short screens the digits shrink, so the ways back stay in view above the bottom blur. */
+.scene > svg { display: block; width: 100%; max-height: max(150px, 100svh - 430px); overflow: visible; }
+
+.floor {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.scene[data-live=true] + :global(.cross-line)::before { display: none; }
+
+.digit { fill: var(--foreground); outline-offset: 2px; }
+.digit[role=button], .grab {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23c8953c' d='M18 18h4v3h3v3h4v5h-5v-4h-3v-3h-3z'/%3E%3Cpath fill='%238da7ff' fill-rule='evenodd' d='M8 2h8v2h3v3h2v8h-2v3h-3v2H8v-2H5v-3H3V7h2V4h3zm0 3v2H6v8h2v2h8v-2h2V7h-2V5z'/%3E%3Cpath fill='%23dcecff' fill-opacity='.35' d='M8 5h8v2h2v8h-2v2H8v-2H6V7h2z'/%3E%3C/svg%3E") 12 11, pointer;
+}
+/* Browsers outline a focused SVG shape after a click too, unlike an HTML button. */
+.digit:focus:not(:focus-visible) { outline: none; }
+
+.sprite { image-rendering: pixelated; }
+:global(:root[data-theme=dark]) .glasses { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drop { animation: drop .42s cubic-bezier(.5, 0, .9, .5) calc(var(--i) * .13s + .1s) backwards; }
+  .note span { animation: scribble .35s ease-out; }
+}
+/* Pogo and the page walk on once the script runs. Without one they are already in place. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .scene[data-live=false] .actor { visibility: hidden; }
+}
+@keyframes drop { from { translate: 0 -330px; opacity: 0; } 35% { opacity: 1; } }
+@keyframes scribble { from { opacity: 0; translate: -6px 0; } }
+
+.note {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  white-space: nowrap;
+  font: 500 22px/1.15 var(--font-note), cursive;
+  color: light-dark(#2362c6, #a2dff9);
+  rotate: -3deg;
+}
+/* The shared arrow points down; flipped, it points up at the digits. */
+.note svg { width: 50px; scale: 1 -1; margin-top: -6px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 28px; }
+.actions a { min-height: 44px; padding-inline: 16px; border-radius: 7px; font-size: 14px; font-weight: 500; }
+.actions a::after { inset: 0; }
+
+@media (width < 640px) {
+  .scene > svg { width: 100vw; margin-left: -5vw; }
+  .actions { margin-bottom: auto; padding-top: 64px; }
+}

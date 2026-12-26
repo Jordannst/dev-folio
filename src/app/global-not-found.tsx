@@ -1,19 +1,36 @@
 import type { Metadata } from "next";
+import { CommandMenu } from "@/designs/classic/components/command-menu";
+import { Icon } from "@/designs/classic/components/icon";
+import { Leaf } from "@/designs/classic/components/leaf";
+import { MissingPage } from "@/designs/classic/components/missing-page";
+import styles from "@/designs/classic/components/missing-page.module.css";
+import { socialPreview } from "@/lib/seo";
+import RootLayout from "./layout";
 
-export const metadata: Metadata = { title: "Not found" };
+export const metadata: Metadata = { title: `Page not found | ${socialPreview.siteName}` };
 
-// Shown for unmatched URLs. It bypasses the root layout, so it carries its own theme and minimal styles.
+// Shown for unmatched URLs and unknown project slugs. Next.js renders it without the root layout, so it brings that layout along.
 export default function GlobalNotFound() {
-  return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){var theme;try{theme=localStorage.getItem('portfolio-theme')}catch{}document.documentElement.dataset.theme=theme==='dark'||theme==='light'?theme:'dark'})()` }} />
-        <style>{`html{background:#0a0a0a;color:#fafafa;color-scheme:dark}html[data-theme=light]{background:#fcfcfc;color:#0a0a0a;color-scheme:light}body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;font-family:system-ui,sans-serif}h1{margin:0;font-size:20px;font-weight:600}a{color:inherit;font-size:14px}`}</style>
-      </head>
-      <body>
-        <h1>Page not found</h1>
-        <a href="/">Back home</a>
-      </body>
-    </html>
-  );
+  return <RootLayout>
+    <main id="main" className={`site-shell archive-shell ${styles.shell}`}>
+      <header className="archive-header cross-line">
+        <div>
+          <h1 id="home" tabIndex={-1}>Page <span className={styles.not}>not<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 12C22 6 58 13 99 5" pathLength={1} /><path d="M96 10C66 9 40 17 8 14" pathLength={1} />
+          </svg></span> found</h1>
+          <CommandMenu />
+        </div>
+        <p className={styles.lead}>
+          <span>It was here a second ago. Pogo is on it.</span>
+          <span>Caught! It was blank the whole time. Try one of these instead.</span>
+        </p>
+      </header>
+      <Leaf className="hero-leaf" />
+      <MissingPage />
+      <nav className={`cross-line ${styles.actions}`} aria-label="Ways back">
+        <a className="button work-cta" href="/"><Icon name="back" /> Back home</a>
+        <a className="button hero-cta" href="/projects"><span className="button-face">View projects <Icon name="arrow" /></span></a>
+      </nav>
+    </main>
+  </RootLayout>;
 }
