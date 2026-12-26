@@ -11,6 +11,7 @@ import { Companion } from "@/designs/classic/components/companion";
 import { HanddrawnRole } from "@/designs/classic/components/handdrawn-role";
 import { Icon } from "@/designs/classic/components/icon";
 import { PageTransition } from "@/designs/classic/components/page-transition";
+import { BackLink } from "@/designs/classic/components/site-controls";
 import { AwardLink } from "@/designs/classic/components/site-frame";
 import { posterBlur } from "@/designs/classic/poster-blur";
 import { socialPreview } from "@/lib/seo";
@@ -65,7 +66,10 @@ export default async function CaseStudyPage({ params }: Props) {
   return <PageTransition>
     <main id="main" className={styles.shell}>
       <header className={styles.bar}>
-        <Link href="/projects" transitionTypes={["nav-back"]}><Icon name="back" /> All projects</Link>
+        <div className={styles.trail}>
+          <BackLink slug={study.slug} />
+          <Link href="/projects" transitionTypes={["nav-back"]}>All projects</Link>
+        </div>
         <div className={styles.companion}><Companion /></div>
         <CommandMenu />
       </header>
