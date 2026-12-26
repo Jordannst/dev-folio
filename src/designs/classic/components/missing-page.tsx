@@ -99,9 +99,9 @@ export function MissingPage() {
     const papers = confetti.map((_, index) => part(`confetti-${index}`));
 
     type Point = { x: number; y: number };
-    // Both walk on from behind the left rail, the page a few steps ahead.
-    const pogo = { x: -70, y: 0, speed: 0, side: 1, frame: gait.run.frames[0] };
-    const page = { at: 0, high: false, held: false, lift: 68, x: -40, y: 0, speed: 0, side: 1, squash: 0, turn: 0 };
+    // Both run in from behind the left rail and cross the whole scene to the last 4, the page well ahead.
+    const pogo = { x: -200, y: 0, speed: 0, side: 1, frame: gait.run.frames[0] };
+    const page = { at: 2, high: false, held: false, lift: 68, x: -40, y: 0, speed: 0, side: 1, squash: 0, turn: 0 };
     let flight: { from: Point; to: () => Point; age: number; time: number; height: number; spin: number; landed?: () => void } | null = null;
     const tilts = digits.map(() => ({ angle: 0, speed: 0 }));
     let ripples: { x: number; age: number; height: number }[] = [];
@@ -191,7 +191,7 @@ export function MissingPage() {
     const stamp = (height: number) => ripples.push({ x: pogo.x, age: 0, height });
 
     const enter = async () => {
-      await go(digits[0].x + digits[0].stand, gait.run);
+      await go(digits[2].x + digits[2].stand, gait.run);
       await hold(pose.equip, .5);
     };
     const search = async () => {
@@ -467,7 +467,8 @@ export function MissingPage() {
       </g>)}
       <g clipPath="url(#between-rails)" className={styles.actor}>
         <g data-part="pogo" transform={place(digits[0].x + digits[0].stand, 0)}>
-          <svg x="-40" y="-64" width="80" height="64" viewBox="0 0 80 64">
+          {/* One pixel short at the top, or the feet of the pose above show through as a thin line. */}
+          <svg x="-40" y="-63" width="80" height="63" viewBox="0 1 80 63">
             <g data-part="sprite" className={styles.sprite} transform={cell(pose.inspect)}>
               <image href="/images/pogo.webp" width="640" height="256" />
               <image href="/images/pogo-detective.webp" y="256" width="640" height="384" />
