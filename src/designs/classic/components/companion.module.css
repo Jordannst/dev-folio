@@ -1,6 +1,29 @@
 .stage { position:absolute; top:calc(-1 * var(--stage-height, 112px)); left:-24px; right:-24px; height:var(--stage-height, 112px); pointer-events:none; }
 .pet { position:absolute; bottom:0; left:0; width:80px; height:64px; padding:0; border:0; background:none; pointer-events:auto; touch-action:none; user-select:none; cursor:grab; border-radius:8px; }
 .stage[data-dragging=true] .pet { cursor:grabbing; }
+.pet[data-pose=drag] { z-index:35; }
+.pet[data-jetpack] .sprite { background-image:url('/images/pogo-jetpack.webp'); background-size:700% 100%; }
+.pet[data-jetpack] .visual { transform-origin:50% 55%; transform:var(--flight); transition:none; }
+.pet[data-jetpack]::before { content:""; position:absolute; top:55%; left:50%; box-shadow:var(--exhaust,none); pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .pet[data-pose=land] .visual { animation:rebound 360ms; }
+  .pet[data-pose=land]::before, .pet[data-pose=land]::after {
+    content:""; position:absolute; left:20%; bottom:0; width:4px; height:4px; pointer-events:none;
+    background:var(--muted); box-shadow:-5px -3px 0 -1px var(--muted), 3px -5px 0 -1px var(--muted);
+    animation:landing-dust 280ms steps(6,end) both;
+  }
+  .pet[data-pose=land]::after { left:auto; right:20%; scale:-1 1; }
+}
+@keyframes landing-dust {
+  from { opacity:.65; transform:translate(0,0); }
+  to { opacity:0; transform:translate(-14px,-6px); }
+}
+@keyframes rebound {
+  0% { transform:scale(1.08,.91); }
+  28% { transform:scale(1,1); animation-timing-function:ease-out; }
+  58% { transform:translateY(-10%); animation-timing-function:ease-in; }
+  100% { transform:translateY(0); }
+}
 .stage:not([data-ready=true]) .pet { visibility:hidden; }
 /* Opacity too: the sunglasses set their own visibility. */
 .stage[data-flying=true] .pet { visibility:hidden; opacity:0; }
@@ -11,6 +34,15 @@
 .accessory { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .glasses { visibility:hidden; transform-origin:15px 5px; transition:transform 500ms steps(6,end),opacity 160ms linear; }
 .pet[data-sunglasses=true] .glasses { visibility:visible; }
+.panicFace { display:none; }
+.pet[data-jetpack=wobble] .panicFace { display:block; }
+.pet[data-jetpack=wobble] .sweat { animation:sweat-drop 460ms steps(4,end) both; }
+.pet[data-jetpack] .glasses { transition:translate 60ms steps(3,end),rotate 60ms steps(3,end); }
+.pet[data-jetpack=wobble] .glasses { translate:0 -11px; rotate:-6deg; }
+@keyframes sweat-drop {
+  from { translate:0 -2px; }
+  to { translate:0 3px; }
+}
 .reactionEyes,.shadeHand,.glassesHand { display:none; }
 .pet:is([data-theme-reaction=squint],[data-theme-reaction=shade],[data-theme-reaction=put-on]) .reactionEyes,
 .pet:is([data-theme-reaction=peek],[data-theme-reaction=take-off],[data-theme-reaction=settle]) .reactionEyes { display:block; }
