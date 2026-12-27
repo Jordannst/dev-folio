@@ -34,6 +34,15 @@
 .accessory { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .glasses { visibility:hidden; transform-origin:15px 5px; transition:transform 500ms steps(6,end),opacity 160ms linear; }
 .pet[data-sunglasses=true] .glasses { visibility:visible; }
+.panicFace { display:none; }
+.pet[data-jetpack=wobble] .panicFace { display:block; }
+.pet[data-jetpack=wobble] .sweat { animation:sweat-drop 460ms steps(4,end) both; }
+.pet[data-jetpack] .glasses { transition:translate 60ms steps(3,end),rotate 60ms steps(3,end); }
+.pet[data-jetpack=wobble] .glasses { translate:0 -11px; rotate:-6deg; }
+@keyframes sweat-drop {
+  from { translate:0 -2px; }
+  to { translate:0 3px; }
+}
 .reactionEyes,.shadeHand,.glassesHand { display:none; }
 .pet:is([data-theme-reaction=squint],[data-theme-reaction=shade],[data-theme-reaction=put-on]) .reactionEyes,
 .pet:is([data-theme-reaction=peek],[data-theme-reaction=take-off],[data-theme-reaction=settle]) .reactionEyes { display:block; }

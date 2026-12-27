@@ -434,6 +434,11 @@ export function Companion() {
             <path className={styles.squintEyes} fill="#293e50" d="M3 4h6v2H3zM22 4h6v2h-6z" />
             <path className={styles.smileEyes} fill="#293e50" d="M3 5V3h2V1h2v2h2v2H7V3H5v2zM22 5V3h2V1h2v2h2v2h-2V3h-2v2z" />
           </g>
+          <g className={styles.panicFace}>
+            <path fill="#88b4e2" d="M1 -1h29v11H1z" />
+            <path fill="#232425" d="M2 -1h4v2h3v2h3v3H9v2H6v2H2V7h3V5h3V4H5V2H2zM29 -1h-4v2h-3v2h-3v3h3v2h3v2h4V7h-3V5h-3V4h3V2h3zM12.5 8h6v2h-6z" />
+            <path className={styles.sweat} fill="#effaff" d="M32 -4h2v2h1v2h1v4h-1v1h-4V4h-1V0h1v-2h1z" />
+          </g>
           <g className={styles.glasses}>
             <path fill="#20272c" d="M0 0h12v3h7V0h12v8H19V6h-7v2H0z" />
             <path fill="#899499" d="M2 2h2v2H2zM21 2h2v2h-2z" />
