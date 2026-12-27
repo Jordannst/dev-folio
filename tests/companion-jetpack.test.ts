@@ -1,6 +1,52 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { launchJetpack, pickLandingX, sampleJetpack } from "../src/lib/companion-jetpack.ts";
+import { createLandingSequence, launchJetpack, pickLandingX, sampleJetpack } from "../src/lib/companion-jetpack.ts";
+
+test("one wobble per three completed jetpack landings, never back to back across groups", () => {
+  const rolls = [.99, 0, .1, .5, .8, .99, 0];
+  const sequence = createLandingSequence(() => rolls.shift()!);
+  let previous = false;
+  const slots = new Set<number>();
+  for (let group = 0; group < 6; group++) {
+    let wobbles = 0;
+    for (let i = 0; i < 3; i++) {
+      const wobble = sequence.wobble;
+      assert.equal(sequence.wobble, wobble); // A catch before landing keeps the current turn.
+      assert.ok(!(previous && wobble));
+      if (wobble) { wobbles++; slots.add(i); }
+      previous = wobble;
+      sequence.landed();
+    }
+    assert.equal(wobbles, 1);
+  }
+  assert.equal(slots.size, 3);
+});
+
+test("only the approach changes: Pogo rocks both ways, recovers, and lands on target", () => {
+  for (const [x, floor] of [[-220, 148], [320, 72], [850, 148], [96, 64]]) {
+    const normal = launchJetpack(x, -360, 320, floor, 800, 64);
+    const shaky = launchJetpack(x, -360, 320, floor, 800, 64, true);
+    const approach = 300 + normal.duration * .8;
+    assert.deepEqual(sampleJetpack(shaky, approach - 1), sampleJetpack(normal, approach - 1));
+    const angles: number[] = [];
+    let last;
+    for (let ms = approach; ms < 300 + normal.duration + 900; ms += 5) {
+      const frame = sampleJetpack(shaky, ms);
+      if (!frame) break;
+      if (frame.phase === "wobble") {
+        angles.push(frame.tilt);
+        assert.ok(frame.flame > 0 && !frame.mirror);
+        assert.ok(frame.lift >= 0 && frame.lift <= floor - 64);
+      }
+      last = frame;
+    }
+    assert.ok(Math.max(...angles) > 7 && Math.min(...angles) < -7);
+    assert.equal(last?.phase, "brake");
+    assert.equal(last?.x, 320);
+    assert.equal(Math.abs(last!.tilt), 0);
+    assert.ok(last!.lift < 3);
+  }
+});
 
 test("each launch can land across the rail, with room between consecutive landings", () => {
   for (const [width, petWidth] of [[688, 80], [188, 60], [116, 80]]) {

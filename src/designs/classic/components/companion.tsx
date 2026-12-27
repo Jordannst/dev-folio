@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { clampCompanion, clampDrag, needsJetpack } from "@/lib/companion-bounds";
-import { launchJetpack, pickLandingX, sampleJetpack, type JetpackFlight } from "@/lib/companion-jetpack";
+import { createLandingSequence, launchJetpack, pickLandingX, sampleJetpack, type JetpackFlight } from "@/lib/companion-jetpack";
 import { companionPoses as poses, readCompanionState, type CompanionPose as Pose, type CompanionState } from "@/lib/companion-state";
 import { glassesAnchors, themeReactionPhase } from "@/lib/companion-theme";
 import styles from "./companion.module.css";
@@ -53,6 +53,7 @@ export function Companion() {
     let pose: Pose = "idle", frame = 0, elapsed = 0, age = 0, cooldown = 0;
     let x = 0, direction = -1, width = 0, petWidth = 80, petHeight = 64;
     let homeX = 0, jetpack: JetpackFlight | null = null;
+    const landings = createLandingSequence();
     let lift = 0, velocity = 0, dropping = false, keyboardDrag = false, suppressClick = false;
     let drag: { id: number; startX: number; startY: number; x: number; lift: number; moved: boolean } | null = null;
     let hovered = false, focused = false, visible = false, dialog = false, flying = false;
@@ -135,6 +136,7 @@ export function Companion() {
       const step = sampleJetpack(trip);
       if (!step) {
         x = trip.homeX; lift = 0; dropping = false;
+        landings.landed();
         clearJetpack(); change("land");
       } else {
         x = step.x; lift = step.lift;
@@ -278,7 +280,7 @@ export function Companion() {
       }
       if (returnHome && animate) {
         dropping = true;
-        jetpack = launchJetpack(x, lift, homeX, stage.getBoundingClientRect().bottom, innerHeight, petHeight);
+        jetpack = launchJetpack(x, lift, homeX, stage.getBoundingClientRect().bottom, innerHeight, petHeight, landings.wobble);
         flyHome(jetpack, 0);
         return;
       }

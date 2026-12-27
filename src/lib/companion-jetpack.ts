@@ -1,3 +1,16 @@
+// Pick one landing per trio. If the last one wobbled, the next trio must open normally.
+export function createLandingSequence(random = Math.random) {
+  let slot = 0, wobblySlot = Math.floor(random() * 3);
+  return {
+    get wobble() { return slot === wobblySlot; },
+    landed() {
+      if (++slot < 3) return;
+      slot = 0;
+      wobblySlot = wobblySlot === 2 ? 1 + Math.floor(random() * 2) : Math.floor(random() * 3);
+    },
+  };
+}
+
 // Sample the available space on both sides of the last spot without retrying on narrow rails.
 export function pickLandingX(width: number, petWidth: number, previousX: number, roll = Math.random()) {
   const end = Math.max(0, width - petWidth);
@@ -10,7 +23,7 @@ export function pickLandingX(width: number, petWidth: number, previousX: number,
 
 // The return is sampled in stage coordinates. The last part of the trip is a short
 // descent onto the rail, even for a horizontal flight or a launch from far below it.
-export function launchJetpack(x: number, lift: number, homeX: number, floor: number, screenHeight: number, petHeight: number) {
+export function launchJetpack(x: number, lift: number, homeX: number, floor: number, screenHeight: number, petHeight: number, wobble = false) {
   const dx = homeX - x;
   const dip = Math.min(Math.max(0, screenHeight - floor + lift), petHeight * (lift < 0 ? .55 : .16));
   const ceiling = Math.max(0, floor - petHeight);
@@ -18,7 +31,7 @@ export function launchJetpack(x: number, lift: number, homeX: number, floor: num
   const arc = Math.max(0, Math.min(ceiling - Math.max(height, lift), Math.abs(dx) * .09, petHeight * .65));
   const sideways = Math.abs(dx) > Math.max(petHeight * .5, Math.abs(lift) * .38);
   const duration = Math.min(1550, 640 + Math.hypot(dx, lift));
-  return { x, lift, homeX, dip, height, arc, sideways, duration, elapsed: 0 };
+  return { x, lift, homeX, dip, height, arc, sideways, duration, wobble, elapsed: 0 };
 }
 
 export type JetpackFlight = ReturnType<typeof launchJetpack>;
@@ -33,7 +46,11 @@ export function sampleJetpack(trip: JetpackFlight, elapsed = trip.elapsed) {
   const { x, lift, homeX, dip, height, arc, sideways, duration } = trip;
   const dx = homeX - x;
   const panic = 190, ignition = 110;
-  const t = (elapsed - panic - ignition) / duration;
+  const flying = elapsed - panic - ignition;
+  // Stretch just the last hover, preserving the takeoff, cruise and final descent.
+  const extra = 480;
+  const recovery = trip.wobble ? Math.max(0, Math.min(1, (flying - duration * .8) / (duration * .11 + extra))) : 0;
+  const t = (flying - extra * recovery) / duration;
   if (t >= 1) return null;
   const side = sideways && t < .68;
   const mirror = side && dx < 0;
@@ -53,10 +70,19 @@ export function sampleJetpack(trip: JetpackFlight, elapsed = trip.elapsed) {
   const brake = smooth((t - .68) / .09) * (1 - smooth((t - .77) / .14));
   const rise = smooth(t / .78), descend = Math.max(0, (t - .82) / .18);
   const pulse = Math.floor(t * duration / 65) % 2;
-  const flame = t > .9 ? 0 : t > .8 ? 1 : t < .12 || t > .68 ? 2 : 2 - pulse;
+  let flame = t > .9 ? 0 : t > .8 ? 1 : t < .12 || t > .68 ? 2 : 2 - pulse;
+  let phase = t < .68 ? "boost" : "brake";
+  let sway = 0, dipBack = 0;
+  if (recovery > 0 && recovery < 1) {
+    // A lurch, a smaller correction in the other direction and a last small rock.
+    sway = (dx < 0 ? -1 : 1) * Math.sin(recovery * Math.PI * 3) * (1 - recovery) * smooth(recovery / .12);
+    dipBack = Math.sin(recovery * Math.PI) ** 2 * height * .24;
+    phase = "wobble";
+    flame = Math.abs(sway) > .32 ? 2 : 1;
+  }
   return {
-    x: x + dx * smooth((t - .06) / .82),
-    lift: (lift - dip) * (1 - rise) + height * (rise - descend ** 2) + arc * Math.sin(rise * Math.PI),
-    tilt: bank * (lean - .3 * brake), mirror, phase: t < .68 ? "boost" : "brake", cell: base + flame, flame,
+    x: x + dx * smooth((t - .06) / .82) + sway * height * .4,
+    lift: (lift - dip) * (1 - rise) + height * (rise - descend ** 2) + arc * Math.sin(rise * Math.PI) - dipBack,
+    tilt: bank * (lean - .3 * brake) + sway * 21, mirror, phase, cell: base + flame, flame,
   };
 }
