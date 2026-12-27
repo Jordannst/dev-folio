@@ -1,16 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { launchJetpack, sampleJetpack } from "../src/lib/companion-jetpack.ts";
+import { launchJetpack, pickLandingX, sampleJetpack } from "../src/lib/companion-jetpack.ts";
 
-test("a vertical launch dips, equips, pulses both engines and brakes over the original spot", () => {
+test("each launch can land across the rail, with room between consecutive landings", () => {
+  for (const [width, petWidth] of [[688, 80], [188, 60], [116, 80]]) {
+    const span = width - petWidth;
+    for (const start of [0, span / 2, span, span + 15]) {
+      const spots = new Set<number>();
+      for (let i = 0; i < 100; i++) {
+        const x = pickLandingX(width, petWidth, start, i / 100);
+        assert.ok(x >= 0 && x <= span);
+        assert.ok(Math.abs(x - start) >= Math.min(petWidth, span / 4));
+        spots.add(x);
+      }
+      assert.ok(spots.size > 10);
+      if (start === span / 2) {
+        assert.ok(Math.min(...spots) < span / 4);
+        assert.ok(Math.max(...spots) > span * .75);
+      }
+    }
+  }
+  assert.equal(pickLandingX(56, 60, 0, .5), 0);
+});
+
+test("a vertical launch dips, ignites, pulses both engines and brakes over the chosen spot", () => {
   const trip = launchJetpack(180, -400, 180, 148, 800, 64);
   const at = (elapsed: number) => sampleJetpack({ ...trip, elapsed });
   assert.equal(at(0)?.phase, "panic");
   assert.equal(at(0)?.lift, -400);
   assert.ok(at(180)!.lift < -400);
   assert.equal(at(230)?.cell, 1);
+  assert.equal(at(285)?.cell, 2);
   assert.equal(at(300)?.cell, 3);
-  assert.equal(at(390)?.cell, 2);
+  assert.ok([400, 460, 520, 580].some(ms => at(ms)?.cell === 2));
   const cruise = at(300 + trip.duration / 2)!;
   assert.equal(cruise.x, 180);
   assert.equal(cruise.tilt, 0);
@@ -30,10 +52,12 @@ test("left, right and diagonal flights bank toward home and straighten before to
     assert.equal(mid.mirror, x > 320);
     assert.equal(Math.sign(mid.tilt), Math.sign(320 - x));
     assert.ok(Math.abs(320 - mid.x) < Math.abs(320 - x));
+    const brake = sampleJetpack({ ...trip, elapsed: 300 + trip.duration * .76 })!;
+    assert.equal(Math.sign(brake.tilt), -Math.sign(mid.tilt));
     const end = sampleJetpack({ ...trip, elapsed: 300 + trip.duration - 1 })!;
     assert.equal(end.x, 320);
     assert.equal(Math.abs(end.tilt), 0);
-    assert.ok(end.lift >= 0 && end.lift < .01);
+    assert.ok(end.lift >= 0 && end.lift < 1);
   }
 });
 

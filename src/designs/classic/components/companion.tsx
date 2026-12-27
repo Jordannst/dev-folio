@@ -3,13 +3,41 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { clampCompanion, clampDrag, needsJetpack } from "@/lib/companion-bounds";
-import { launchJetpack, sampleJetpack, type JetpackFlight } from "@/lib/companion-jetpack";
+import { launchJetpack, pickLandingX, sampleJetpack, type JetpackFlight } from "@/lib/companion-jetpack";
 import { companionPoses as poses, readCompanionState, type CompanionPose as Pose, type CompanionState } from "@/lib/companion-state";
 import { glassesAnchors, themeReactionPhase } from "@/lib/companion-theme";
 import styles from "./companion.module.css";
 import { PogoReport } from "./pogo-report";
 
 const storageKey = "portfolio:pogo:v1";
+
+// Sample recent nozzle positions on a fixed clock so the trail follows the curve at any frame rate.
+const embers = ["#fff1a6", "#ffca42", "#ff9a27", "#fa7535db", "#ed975e99", "#ba927766"];
+function exhaust(trip: JetpackFlight, now: NonNullable<ReturnType<typeof sampleJetpack>>, scale: number) {
+  const pixels: string[] = [];
+  const interval = 24;
+  const latest = Math.floor(trip.elapsed / interval) * interval;
+  for (let i = 0; i < embers.length; i++) {
+    const time = latest - i * interval;
+    const past = sampleJetpack(trip, time);
+    if (!past?.flame) continue;
+    const age = (trip.elapsed - time) / (interval * embers.length);
+    const angle = past.tilt * Math.PI / 180;
+    const side = past.cell >= 4;
+    const length = 4 + past.flame * 2 + age * 26;
+    const size = Math.max(1, Math.round((3 - age * 2.5) * scale));
+    // Offsets from the 80 × 64 sprite's pivot to the single side nozzle or the front pair.
+    for (const nozzle of side ? [-23] : [-23, 23]) {
+      const spread = Math.sin(time + nozzle) * (1 + 5 * age);
+      const nx = (nozzle + spread - (side ? length * .23 : 0)) * (past.mirror ? -1 : 1);
+      const ny = 15 + length;
+      const dx = (past.x - now.x) * .35 + (nx * Math.cos(angle) - ny * Math.sin(angle)) * scale;
+      const dy = (now.lift - past.lift) * .35 + (nx * Math.sin(angle) + ny * Math.cos(angle)) * scale;
+      pixels.push(`${Math.round(dx)}px ${Math.round(dy)}px 0 ${size}px ${embers[i]}`);
+    }
+  }
+  return pixels.join(",") || "none";
+}
 
 export function Companion() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -33,7 +61,7 @@ export function Companion() {
     let lastTap = 0, secretAge: number | null = null;
     let light = document.documentElement.dataset.theme !== "dark";
     let reaction: { light: boolean; elapsed: number } | null = null;
-    const returnToStart = () => jetpack !== null || needsJetpack(x, lift, width, petWidth, petHeight);
+    const needsReturn = () => jetpack !== null || needsJetpack(x, lift, width, petWidth, petHeight);
     const railX = () => Math.max(0, Math.min(x, width - petWidth));
     const save = () => {
       if (departureSaved) return;
@@ -43,8 +71,8 @@ export function Companion() {
         direction, elapsed, age, cooldown, idleDelay, velocity,
       };
       // Viewport coordinates are transient. A reload or route change should restore a valid rail position.
-      if (pose === "drag" && (returnToStart() || x !== railX() || lift < 0)) {
-        const landingX = returnToStart() ? homeX : railX();
+      if (pose === "drag" && (needsReturn() || x !== railX() || lift < 0)) {
+        const landingX = needsReturn() ? homeX : railX();
         state.xRatio = width ? landingX / width : 0;
         state.pose = "idle";
         state.frame = state.elapsed = state.age = state.velocity = state.liftRatio = 0;
@@ -100,6 +128,7 @@ export function Companion() {
       jetpack = null;
       delete pet.dataset.jetpack;
       pet.style.removeProperty("--flight");
+      pet.style.removeProperty("--exhaust");
     };
     const flyHome = (trip: JetpackFlight, dt: number) => {
       trip.elapsed += dt;
@@ -111,6 +140,7 @@ export function Companion() {
         x = step.x; lift = step.lift;
         pet.dataset.jetpack = step.phase;
         pet.style.setProperty("--flight", `rotate(${step.tilt}deg) scaleX(${step.mirror ? -1 : 1})`);
+        pet.style.setProperty("--exhaust", exhaust(trip, step, petHeight / 64));
         sprite.style.backgroundPosition = `${step.cell / 6 * 100}% 0`;
         // The glasses turn with the whole visual, including the mirrored left-facing sprite.
         const anchor = step.cell === 0 ? "translate(24.5 27)" : step.cell < 4 ? "translate(24.5 25)" : "translate(38 26) scale(.76 1)";
@@ -240,7 +270,12 @@ export function Companion() {
       if (!wasMoving) return;
       hovered = false; velocity = 0; cooldown = 30000;
       const animate = !immediate && !reduced.matches;
-      const returnHome = returnToStart();
+      const returnHome = needsReturn();
+      // Choose once on release. Interruptions and reloads keep the same destination.
+      if (returnHome && !immediate) {
+        homeX = pickLandingX(width, petWidth, homeX);
+        direction = homeX < middle() ? 1 : -1;
+      }
       if (returnHome && animate) {
         dropping = true;
         jetpack = launchJetpack(x, lift, homeX, stage.getBoundingClientRect().bottom, innerHeight, petHeight);
