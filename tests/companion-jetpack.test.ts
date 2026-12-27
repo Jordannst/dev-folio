@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { launchJetpack, sampleJetpack } from "../src/lib/companion-jetpack.ts";
+
+test("a vertical launch dips, equips, pulses both engines and brakes over the original spot", () => {
+  const trip = launchJetpack(180, -400, 180, 148, 800, 64);
+  const at = (elapsed: number) => sampleJetpack({ ...trip, elapsed });
+  assert.equal(at(0)?.phase, "panic");
+  assert.equal(at(0)?.lift, -400);
+  assert.ok(at(180)!.lift < -400);
+  assert.equal(at(230)?.cell, 1);
+  assert.equal(at(300)?.cell, 3);
+  assert.equal(at(390)?.cell, 2);
+  const cruise = at(300 + trip.duration / 2)!;
+  assert.equal(cruise.x, 180);
+  assert.equal(cruise.tilt, 0);
+  assert.ok(cruise.lift > -400 && cruise.lift < 0);
+  const brake = at(300 + trip.duration * .95)!;
+  assert.equal(brake.phase, "brake");
+  assert.equal(brake.cell, 1);
+  assert.ok(brake.lift > 0 && brake.lift < trip.height);
+  assert.equal(at(300 + trip.duration), null);
+});
+
+test("left, right and diagonal flights bank toward home and straighten before touchdown", () => {
+  for (const [x, lift] of [[-280, 0], [900, 30], [-210, -460], [850, -580]]) {
+    const trip = launchJetpack(x, lift, 320, 148, 800, 64);
+    const mid = sampleJetpack({ ...trip, elapsed: 300 + trip.duration * .5 })!;
+    assert.ok(mid.cell === 5 || mid.cell === 6);
+    assert.equal(mid.mirror, x > 320);
+    assert.equal(Math.sign(mid.tilt), Math.sign(320 - x));
+    assert.ok(Math.abs(320 - mid.x) < Math.abs(320 - x));
+    const end = sampleJetpack({ ...trip, elapsed: 300 + trip.duration - 1 })!;
+    assert.equal(end.x, 320);
+    assert.equal(Math.abs(end.tilt), 0);
+    assert.ok(end.lift >= 0 && end.lift < .01);
+  }
+});
+
+test("a bottom-edge release never falls off screen and a low ceiling limits the final approach", () => {
+  const trip = launchJetpack(310, -780, 0, 64, 844, 48);
+  for (let elapsed = 0; elapsed < 300 + trip.duration; elapsed += 10) {
+    const point = sampleJetpack({ ...trip, elapsed })!;
+    assert.ok(point.lift >= -780 && point.lift <= 16);
+    assert.ok(point.x >= 0 && point.x <= 310);
+  }
+});
