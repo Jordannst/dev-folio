@@ -374,10 +374,16 @@ export function rideWind(toTop: () => void) {
   // Two frames: the leaves and Pogo are painted before the page itself is measured.
   requestAnimationFrame(() => requestAnimationFrame(() => { if (ride.active()) movePieces(ride, 0, false); }));
 
-  // Input always wins: settle at the top right away.
+  // Deliberate input wins: settle at the top right away.
   const settle = () => finish(true), { signal } = listeners;
   for (const type of ["wheel", "touchmove", "keydown"]) addEventListener(type, settle, { passive: true, signal });
-  addEventListener("click", settle, { capture: true, signal });
+  // One stray click lets the gust play on; a control or a double click ends it. Timed by hand: touch does not reliably send dblclick.
+  // The click that started the ride is not counted, so double-clicking the button itself still plays it.
+  let last = -Infinity;
+  addEventListener("click", event => {
+    if (event.timeStamp - last < 500 || (event.target as Element).closest("a, button:not(.back-top-control), input, [role=button]")) settle();
+    last = event.timeStamp;
+  }, { capture: true, signal });
   addEventListener("popstate", self.cancel, { signal });
   // Only the width: an address bar sliding in changes the height.
   addEventListener("resize", () => { if (innerWidth !== width) settle(); }, { signal });
