@@ -269,6 +269,12 @@ h1,h2,h3,p { margin:0; }.muted { color:var(--muted); }
 .wind-chute { position:absolute; left:-22%; bottom:48%; width:144%; overflow:visible; opacity:0; transform-origin:50% 86%; }
 .wind-line { fill:none; stroke:#7da585; stroke-width:2.4; stroke-linecap:round; }
 .wind-vein { fill:none; stroke:#0a1e1e; stroke-opacity:.24; stroke-width:1.8; stroke-linecap:round; }
+/* A double click skips the gust, so it must not select text or zoom. The note lives exactly as long as the gust, about 2.9 s.
+   Placed from the top: flying words widen a phone's layout viewport, which pushes `bottom` off the screen. */
+[data-gust] { user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+[data-gust] body::after { content:"double-click to skip" / ""; position:fixed; z-index:52; top:calc(100svh - 50px); left:50vw; translate:-50% 0; rotate:-2deg; white-space:nowrap; pointer-events:none; font:500 24px/1.15 var(--font-note),cursive; color:light-dark(#2362c6,#a2dff9); animation:wind-note 2.9s linear both; }
+@media (pointer:coarse) { [data-gust] body::after { content:"double-tap to skip" / ""; } }
+@keyframes wind-note { 0%,100% { opacity:0; } 10%,88% { opacity:1; } }
 @media (prefers-reduced-motion:no-preference) {
   [data-reveal=pending] .heading-word { opacity:0; filter:blur(6px); transform:translateY(6px); }
   [data-reveal=pending] :is(.experience-row,.skill-list,.project-tabs,.project-card,.github-activity) { opacity:0; transform:translateY(12px); }
